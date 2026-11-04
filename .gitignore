@@ -1,0 +1,37 @@
+# Private context, not for publication
+CLAUDE.md
+NOTES.local.md
+
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Builds
+dist/
+build/
+out/
+release/
+*.exe
+*.msi
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
