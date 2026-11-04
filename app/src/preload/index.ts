@@ -1,0 +1,34 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import { electronAPI } from '@electron-toolkit/preload'
+import type { ChosenDocument, MergedDocument } from '../shared/types'
+
+// Custom APIs for renderer.
+// Every function here is a door the renderer is allowed to knock on.
+// Nothing else of the computer is reachable from the window.
+const api = {
+  chooseDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose'),
+  choosePdfDocuments: (): Promise<ChosenDocument[]> => ipcRenderer.invoke('doc:choose-pdfs'),
+  mergePdfDocuments: (filePaths: string[]): Promise<MergedDocument> =>
+    ipcRenderer.invoke('doc:merge', filePaths),
+  openDocument: (filePath: string): Promise<string> => ipcRenderer.invoke('doc:open', filePath),
+  revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath)
+}
+
+export type XpertApi = typeof api
+
+// Use `contextBridge` APIs to expose Electron APIs to
+// renderer only if context isolation is enabled, otherwise
+// just add to the DOM global.
+if (process.contextIsolated) {
+  try {
+    contextBridge.exposeInMainWorld('electron', electronAPI)
+    contextBridge.exposeInMainWorld('api', api)
+  } catch (error) {
+    console.error(error)
+  }
+} else {
+  // @ts-ignore (define in dts)
+  window.electron = electronAPI
+  // @ts-ignore (define in dts)
+  window.api = api
+}
