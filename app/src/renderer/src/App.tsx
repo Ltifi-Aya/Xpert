@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import Versions from './components/Versions'
+import CompressPanel from './components/CompressPanel'
+import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 
 /**
@@ -21,16 +23,6 @@ type MergeStatus =
   | { kind: 'merging'; files: ChosenDocument[] }
   | { kind: 'done'; result: MergedDocument }
   | { kind: 'failed'; message: string }
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) {
-    return bytes + ' B'
-  }
-  if (bytes < 1024 * 1024) {
-    return (bytes / 1024).toFixed(1) + ' kB'
-  }
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
-}
 
 /** Turns an unknown thrown value into something a human can act on. */
 function readableError(error: unknown, fallback: string): string {
@@ -192,6 +184,8 @@ function App(): React.JSX.Element {
 
         {merge.kind === 'failed' && <p className="xpert-error">{merge.message}</p>}
       </section>
+
+      <CompressPanel />
 
       <Versions></Versions>
     </div>

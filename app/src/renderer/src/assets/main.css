@@ -1,12 +1,14 @@
 @import './base.css';
 
 body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  /* The template centred everything inside a fixed viewport height and hid
+     the overflow, so any content taller than the window was unreachable.
+     Xpert flows from the top and scrolls instead. */
+  display: block;
+  overflow-y: auto;
   background-image: url('./wavy-lines.svg');
   background-size: cover;
+  background-attachment: fixed;
   user-select: none;
 }
 
@@ -28,10 +30,9 @@ code {
 
 #root {
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-  margin-bottom: 80px;
+  align-items: center;
+  padding: 2.5rem 1.5rem 4rem;
 }
 
 .logo {
@@ -331,4 +332,75 @@ code {
 
 .xpert-button-quiet:hover:not(:disabled) {
   background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* A file name and a path are information the user may need to copy, so they
+   stay selectable even though the rest of the window behaves like an app. */
+.xpert-card-name,
+.xpert-card-path,
+.xpert-file-name {
+  user-select: text;
+}
+
+/* The template pinned this bar to the bottom of the window with absolute
+   positioning, which overlaps the content once the page can scroll. */
+.versions {
+  position: static;
+  bottom: auto;
+  margin-top: 2.5rem;
+}
+
+/* Compression: one card per mode, each stating what it costs. */
+
+.xpert-modes {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.xpert-mode {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.04);
+  text-align: left;
+}
+
+.xpert-mode-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.xpert-mode-promise {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+.xpert-mode-warning {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  color: #e3b341;
+}
+
+.xpert-mode .xpert-button-row {
+  margin-top: 1rem;
+}
+
+.xpert-mode .xpert-button-row .xpert-button {
+  flex: 1;
+  margin-top: 0;
+}
+
+.xpert-steps {
+  margin: 1.2rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+.xpert-steps li {
+  padding: 0.25rem 0;
 }
