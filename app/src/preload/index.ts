@@ -1,15 +1,23 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { ChosenDocument, MergedDocument } from '../shared/types'
+import type {
+  ChosenDocument,
+  CompressionMode,
+  CompressionOutcome,
+  MergedDocument
+} from '../shared/types'
 
 // Custom APIs for renderer.
 // Every function here is a door the renderer is allowed to knock on.
 // Nothing else of the computer is reachable from the window.
 const api = {
   chooseDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose'),
+  choosePdfDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose-pdf'),
   choosePdfDocuments: (): Promise<ChosenDocument[]> => ipcRenderer.invoke('doc:choose-pdfs'),
   mergePdfDocuments: (filePaths: string[]): Promise<MergedDocument> =>
     ipcRenderer.invoke('doc:merge', filePaths),
+  compressDocument: (mode: CompressionMode, filePath: string): Promise<CompressionOutcome> =>
+    ipcRenderer.invoke('doc:compress', mode, filePath),
   openDocument: (filePath: string): Promise<string> => ipcRenderer.invoke('doc:open', filePath),
   revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath)
 }
