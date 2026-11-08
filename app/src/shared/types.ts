@@ -32,3 +32,30 @@ export const MERGE_LIMITS = {
   minFiles: 2,
   maxFiles: 20
 } as const
+
+/** The three ways Xpert can compress a PDF. See ADR 0004. */
+export const COMPRESSION_MODES = ['guidance', 'maximum', 'standard'] as const
+
+export type CompressionMode = (typeof COMPRESSION_MODES)[number]
+
+/**
+ * What came out of a compression attempt.
+ *
+ * A union rather than a result object with optional fields: "the browser was
+ * opened" and "a smaller file was written" are different events, and the
+ * screen must not be able to show both.
+ */
+export type CompressionOutcome =
+  /** Guidance mode: the website was opened, Xpert produced nothing. */
+  | { kind: 'guided'; source: ChosenDocument }
+  /** The user declined the warning. Nothing happened at all. */
+  | { kind: 'cancelled' }
+  /** A smaller document was written to the Xpert folder. */
+  | {
+      kind: 'produced'
+      source: ChosenDocument
+      result: ChosenDocument
+      saved: number
+    }
+  /** The result was not smaller, so it was discarded and the original kept. */
+  | { kind: 'no-gain'; source: ChosenDocument; attemptedSize: number; reason: string }
