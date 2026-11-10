@@ -1,14 +1,24 @@
 import { useState } from 'react'
 import { COMPRESSION_COPY } from '../copy/compression'
 import { formatSize } from '../../../shared/format'
-import { COMPRESSION_MODES, type ChosenDocument, type CompressionMode } from '../../../shared/types'
+import {
+  COMPRESSION_MODES,
+  type ChosenDocument,
+  type CompressionMode,
+  type CompressionProgress
+} from '../../../shared/types'
 
 type PanelStatus =
   | { kind: 'idle' }
   | { kind: 'picking' }
   | { kind: 'ready'; source: ChosenDocument }
   | { kind: 'choosing'; source: ChosenDocument }
-  | { kind: 'running'; source: ChosenDocument; mode: CompressionMode }
+  | {
+      kind: 'running'
+      source: ChosenDocument
+      mode: CompressionMode
+      progress?: CompressionProgress
+    }
   | { kind: 'guided'; source: ChosenDocument }
   | { kind: 'produced'; source: ChosenDocument; result: ChosenDocument }
   | { kind: 'no-gain'; source: ChosenDocument; attemptedSize: number }
@@ -41,6 +51,15 @@ function CompressPanel(): React.JSX.Element {
   const handleRun = async (source: ChosenDocument, mode: CompressionMode): Promise<void> => {
     setNote(null)
     setStatus({ kind: 'running', source, mode })
+    const unsubscribeProgress =
+      mode === 'maximum'
+        ? window.api.onCompressionProgress((progress) => {
+            setStatus((current) =>
+              current.kind === 'running' ? { ...current, progress } : current
+            )
+          })
+        : () => undefined
+
     try {
       const outcome = await window.api.compressDocument(mode, source.path)
 
@@ -78,6 +97,8 @@ function CompressPanel(): React.JSX.Element {
         source,
         message: readableError(error, 'This document could not be compressed.')
       })
+    } finally {
+      unsubscribeProgress()
     }
   }
 
@@ -143,6 +164,12 @@ function CompressPanel(): React.JSX.Element {
                   </button>
                 </div>
 
+                {busy && mode === 'maximum' && status.progress !== undefined && (
+                  <p className="xpert-note">
+                    Rendering page {status.progress.pageNumber} of {status.progress.pageCount}…
+                  </p>
+                )}
+
                 {explained === mode && (
                   <ol className="xpert-steps">
                     {copy.steps.map((step) => (
@@ -185,6 +212,22 @@ function CompressPanel(): React.JSX.Element {
             Saved {formatSize(status.source.size - status.result.size)}. The new PDF is in your
             Xpert folder.
           </p>
+          <button
+            className="xpert-button"
+            onClick={async () => {
+              setNote(null)
+              try {
+                await window.api.revealDocument(status.result.path)
+              } catch (error) {
+                console.error(error)
+                setNote(
+                  readableError(error, 'The compressed PDF could not be shown in its folder.')
+                )
+              }
+            }}
+          >
+            Show compressed PDF in folder
+          </button>
         </div>
       )}
 

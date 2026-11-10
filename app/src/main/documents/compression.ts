@@ -1,6 +1,6 @@
 import { guideToOnlineCompression } from './strategies/guidance'
 import { compressMaximumDocument } from './strategies/maximum'
-import type { CompressionMode, CompressionOutcome } from '../../shared/types'
+import type { CompressionMode, CompressionOutcome, CompressionProgress } from '../../shared/types'
 
 /**
  * The single entry point for compression, whatever the mode.
@@ -12,13 +12,14 @@ import type { CompressionMode, CompressionOutcome } from '../../shared/types'
  */
 export async function compressDocument(
   mode: CompressionMode,
-  filePath: string
+  filePath: string,
+  onProgress: (progress: CompressionProgress) => void
 ): Promise<CompressionOutcome> {
   switch (mode) {
     case 'guidance':
       return guideToOnlineCompression(filePath)
     case 'maximum':
-      return compressMaximumDocument(filePath)
+      return compressMaximumDocument(filePath, onProgress)
     case 'standard':
       throw new Error('Standard compression is not available yet.')
   }

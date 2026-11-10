@@ -5,7 +5,7 @@ import { PDFDocument } from 'pdf-lib'
 import { describe, markProduced, outputFolder } from '../files'
 import { openPdfPageRenderer } from '../page-renderer'
 import { formatSize } from '../../../shared/format'
-import type { ChosenDocument, CompressionOutcome } from '../../../shared/types'
+import type { ChosenDocument, CompressionOutcome, CompressionProgress } from '../../../shared/types'
 
 const MAXIMUM_DPI = 150
 const MAXIMUM_JPEG_QUALITY = 0.7
@@ -62,12 +62,16 @@ async function writeWithoutOverwrite(
   }
 }
 
-async function renderMaximumPdf(sourceBytes: Uint8Array): Promise<Uint8Array> {
+async function renderMaximumPdf(
+  sourceBytes: Uint8Array,
+  onProgress: (progress: CompressionProgress) => void
+): Promise<Uint8Array> {
   const renderer = await openPdfPageRenderer(sourceBytes)
   const compressed = await PDFDocument.create()
 
   try {
     for (let pageNumber = 1; pageNumber <= renderer.pageCount; pageNumber++) {
+      onProgress({ pageNumber, pageCount: renderer.pageCount })
       const rendered = await renderer.renderPage(pageNumber, RENDER_SCALE, MAXIMUM_JPEG_QUALITY)
       const image = await compressed.embedJpg(rendered.jpeg)
       const page = compressed.addPage([rendered.width, rendered.height])
@@ -86,7 +90,8 @@ async function renderMaximumPdf(sourceBytes: Uint8Array): Promise<Uint8Array> {
 
 async function compressMaximumDocumentWithConfirmation(
   filePath: string,
-  confirm: (source: ChosenDocument) => Promise<boolean>
+  confirm: (source: ChosenDocument) => Promise<boolean>,
+  onProgress: (progress: CompressionProgress) => void
 ): Promise<CompressionOutcome> {
   const source = await describe(filePath)
   if (!(await confirm(source))) {
@@ -103,7 +108,7 @@ async function compressMaximumDocumentWithConfirmation(
   let compressedBytes: Uint8Array
   try {
     await PDFDocument.load(sourceBytes)
-    compressedBytes = await renderMaximumPdf(sourceBytes)
+    compressedBytes = await renderMaximumPdf(sourceBytes, onProgress)
   } catch {
     throw new Error(
       'The file ' +
@@ -139,13 +144,17 @@ async function compressMaximumDocumentWithConfirmation(
   }
 }
 
-export function compressMaximumDocument(filePath: string): Promise<CompressionOutcome> {
-  return compressMaximumDocumentWithConfirmation(filePath, confirmMaximumCompression)
+export function compressMaximumDocument(
+  filePath: string,
+  onProgress: (progress: CompressionProgress) => void
+): Promise<CompressionOutcome> {
+  return compressMaximumDocumentWithConfirmation(filePath, confirmMaximumCompression, onProgress)
 }
 
 export function compressMaximumDocumentForTests(
   filePath: string,
-  confirm: (source: ChosenDocument) => Promise<boolean>
+  confirm: (source: ChosenDocument) => Promise<boolean>,
+  onProgress: (progress: CompressionProgress) => void
 ): Promise<CompressionOutcome> {
-  return compressMaximumDocumentWithConfirmation(filePath, confirm)
+  return compressMaximumDocumentWithConfirmation(filePath, confirm, onProgress)
 }

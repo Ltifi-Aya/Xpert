@@ -4,8 +4,22 @@ import type {
   ChosenDocument,
   CompressionMode,
   CompressionOutcome,
+  CompressionProgress,
   MergedDocument
 } from '../shared/types'
+
+function isCompressionProgress(value: unknown): value is CompressionProgress {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  const record = value as Record<string, unknown>
+  return (
+    Number.isInteger(record.pageNumber) &&
+    (record.pageNumber as number) > 0 &&
+    Number.isInteger(record.pageCount) &&
+    (record.pageCount as number) >= (record.pageNumber as number)
+  )
+}
 
 // Custom APIs for renderer.
 // Every function here is a door the renderer is allowed to knock on.
@@ -18,6 +32,15 @@ const api = {
     ipcRenderer.invoke('doc:merge', filePaths),
   compressDocument: (mode: CompressionMode, filePath: string): Promise<CompressionOutcome> =>
     ipcRenderer.invoke('doc:compress', mode, filePath),
+  onCompressionProgress: (callback: (progress: CompressionProgress) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, value: unknown): void => {
+      if (isCompressionProgress(value)) {
+        callback(value)
+      }
+    }
+    ipcRenderer.on('doc:compression-progress', listener)
+    return () => ipcRenderer.removeListener('doc:compression-progress', listener)
+  },
   openDocument: (filePath: string): Promise<string> => ipcRenderer.invoke('doc:open', filePath),
   revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath)
 }

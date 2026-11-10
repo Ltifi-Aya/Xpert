@@ -38,6 +38,12 @@ export const COMPRESSION_MODES = ['guidance', 'maximum', 'standard'] as const
 
 export type CompressionMode = (typeof COMPRESSION_MODES)[number]
 
+/** Progress through a page-by-page compression operation. */
+export interface CompressionProgress {
+  pageNumber: number
+  pageCount: number
+}
+
 /**
  * What came out of a compression attempt.
  *

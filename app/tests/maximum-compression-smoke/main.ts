@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { PDFDocument, rgb } from 'pdf-lib'
+import type { CompressionProgress } from '../../src/shared/types'
 import { compressMaximumDocumentForTests } from '../../src/main/documents/strategies/maximum'
 
 async function createSourcePdf(): Promise<Uint8Array> {
@@ -50,13 +51,22 @@ async function runSmokeTest(): Promise<void> {
     await writeFile(reservedPath, reservedContents)
     console.log(`Created a ${sourceBytes.byteLength}-byte two-page source PDF.`)
 
-    const cancelled = await compressMaximumDocumentForTests(sourcePath, async () => false)
+    const cancelled = await compressMaximumDocumentForTests(
+      sourcePath,
+      async () => false,
+      () => undefined
+    )
     if (cancelled.kind !== 'cancelled') {
       throw new Error('Declining the warning must cancel compression.')
     }
 
     console.log('Starting the first compression.')
-    const outcome = await compressMaximumDocumentForTests(sourcePath, async () => true)
+    const progressUpdates: CompressionProgress[] = []
+    const outcome = await compressMaximumDocumentForTests(
+      sourcePath,
+      async () => true,
+      (progress) => progressUpdates.push(progress)
+    )
     console.log(`First compression outcome: ${outcome.kind}.`)
     if (outcome.kind !== 'produced') {
       throw new Error('The multipage smoke-test PDF should compress to a smaller file.')
@@ -70,8 +80,19 @@ async function runSmokeTest(): Promise<void> {
     if (outputPdf.getPageCount() !== 2) {
       throw new Error('The rebuilt PDF must contain both source pages.')
     }
+    if (
+      progressUpdates.length !== 2 ||
+      progressUpdates.some((progress, index) => progress.pageNumber !== index + 1) ||
+      progressUpdates.some((progress) => progress.pageCount !== 2)
+    ) {
+      throw new Error('The renderer must report progress for each page in order.')
+    }
 
-    const secondRun = await compressMaximumDocumentForTests(sourcePath, async () => true)
+    const secondRun = await compressMaximumDocumentForTests(
+      sourcePath,
+      async () => true,
+      () => undefined
+    )
     if (secondRun.kind !== 'produced' || secondRun.result.path === outcome.result.path) {
       throw new Error('A repeated run must produce a distinct file without overwriting.')
     }

@@ -59,8 +59,12 @@ export function registerDocumentHandlers(): void {
   ipcMain.handle('doc:merge', (_event, filePaths: unknown) =>
     mergePdfDocuments(assertFilePaths(filePaths))
   )
-  ipcMain.handle('doc:compress', (_event, mode: unknown, filePath: unknown) =>
-    compressDocument(assertCompressionMode(mode), assertChosenFile(filePath))
+  ipcMain.handle('doc:compress', (event, mode: unknown, filePath: unknown) =>
+    compressDocument(assertCompressionMode(mode), assertChosenFile(filePath), (progress) => {
+      if (!event.sender.isDestroyed()) {
+        event.sender.send('doc:compression-progress', progress)
+      }
+    })
   )
   ipcMain.handle('doc:open', (_event, filePath: unknown) =>
     shell.openPath(assertProducedFile(filePath))
