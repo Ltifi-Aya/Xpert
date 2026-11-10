@@ -1,0 +1,5 @@
+{
+  "name": "xpert-page-render-smoke",
+  "private": true,
+  "main": "../../out/page-render-smoke/main/main.js"
+}
