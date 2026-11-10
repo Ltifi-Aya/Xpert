@@ -7,8 +7,14 @@ const REQUEST_TIMEOUT_MS = 60_000
 
 export interface PdfPageRenderer {
   pageCount: number
-  renderPage(pageNumber: number, scale: number, quality: number): Promise<Uint8Array>
+  renderPage(pageNumber: number, scale: number, quality: number): Promise<RenderedPdfPage>
   close(): void
+}
+
+export interface RenderedPdfPage {
+  jpeg: Uint8Array
+  width: number
+  height: number
 }
 
 function isPageRenderResponse(value: unknown): value is PageRenderResponse {
@@ -24,7 +30,15 @@ function isPageRenderResponse(value: unknown): value is PageRenderResponse {
     case 'loaded':
       return Number.isInteger(record.pageCount) && (record.pageCount as number) > 0
     case 'rendered':
-      return record.jpeg instanceof Uint8Array
+      return (
+        record.jpeg instanceof Uint8Array &&
+        typeof record.width === 'number' &&
+        Number.isFinite(record.width) &&
+        record.width > 0 &&
+        typeof record.height === 'number' &&
+        Number.isFinite(record.height) &&
+        record.height > 0
+      )
     case 'error':
       return typeof record.message === 'string'
     default:
@@ -182,7 +196,7 @@ export async function openPdfPageRenderer(pdfData: Uint8Array): Promise<PdfPageR
         if (rendered.kind !== 'rendered') {
           throw new Error('The PDF page renderer returned an unexpected page response.')
         }
-        return rendered.jpeg
+        return { jpeg: rendered.jpeg, width: rendered.width, height: rendered.height }
       },
       close: cleanup
     }

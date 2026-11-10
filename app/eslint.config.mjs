@@ -28,5 +28,22 @@ export default defineConfig(
       ...eslintPluginReactRefresh.configs.vite.rules
     }
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/strategies/maximum'],
+              importNames: ['compressMaximumDocumentForTests'],
+              message: 'This confirmation override is reserved for tests.'
+            }
+          ]
+        }
+      ]
+    }
+  },
   eslintConfigPrettier
 )

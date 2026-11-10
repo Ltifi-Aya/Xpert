@@ -17,11 +17,11 @@ async function runSmokeTest(): Promise<void> {
     if (renderer.pageCount !== 1) {
       throw new Error('Expected the smoke-test PDF to contain one page.')
     }
-    const jpeg = await renderer.renderPage(1, 1, 0.8)
-    if (jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8) {
+    const rendered = await renderer.renderPage(1, 1, 0.8)
+    if (rendered.jpeg.length < 4 || rendered.jpeg[0] !== 0xff || rendered.jpeg[1] !== 0xd8) {
       throw new Error('The rendered page does not have a JPEG signature.')
     }
-    console.log(`Rendered one PDF page as a ${jpeg.length}-byte JPEG.`)
+    console.log(`Rendered one PDF page as a ${rendered.jpeg.length}-byte JPEG.`)
   } finally {
     renderer.close()
   }

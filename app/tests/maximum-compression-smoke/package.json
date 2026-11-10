@@ -1,0 +1,5 @@
+{
+  "name": "xpert-maximum-compression-smoke",
+  "private": true,
+  "main": "../../out/maximum-smoke/main/main.js"
+}

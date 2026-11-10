@@ -10,5 +10,5 @@ export type PageRenderRequest =
 
 export type PageRenderResponse =
   | { requestId: string; kind: 'loaded'; pageCount: number }
-  | { requestId: string; kind: 'rendered'; jpeg: Uint8Array }
+  | { requestId: string; kind: 'rendered'; jpeg: Uint8Array; width: number; height: number }
   | { requestId: string; kind: 'error'; message: string }

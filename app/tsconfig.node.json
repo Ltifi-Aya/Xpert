@@ -3,10 +3,12 @@
   "include": [
     "electron.vite.config.*",
     "electron.vite.page-render-smoke.config.ts",
+    "electron.vite.maximum-smoke.config.ts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
-    "tests/page-render-smoke/**/*.ts"
+    "tests/page-render-smoke/**/*.ts",
+    "tests/maximum-compression-smoke/**/*.ts"
   ],
   "compilerOptions": {
     "composite": true,

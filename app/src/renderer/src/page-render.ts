@@ -73,7 +73,9 @@ async function handleRequest(request: PageRenderRequest): Promise<PageRenderResp
     return {
       requestId: request.requestId,
       kind: 'rendered',
-      jpeg: new Uint8Array(await blob.arrayBuffer())
+      jpeg: new Uint8Array(await blob.arrayBuffer()),
+      width: viewport.width / request.scale,
+      height: viewport.height / request.scale
     }
   } finally {
     page.cleanup()

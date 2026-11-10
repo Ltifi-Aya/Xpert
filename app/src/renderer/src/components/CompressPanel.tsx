@@ -10,6 +10,8 @@ type PanelStatus =
   | { kind: 'choosing'; source: ChosenDocument }
   | { kind: 'running'; source: ChosenDocument; mode: CompressionMode }
   | { kind: 'guided'; source: ChosenDocument }
+  | { kind: 'produced'; source: ChosenDocument; result: ChosenDocument }
+  | { kind: 'no-gain'; source: ChosenDocument; attemptedSize: number }
   | { kind: 'failed'; source: ChosenDocument | null; message: string }
 
 function readableError(error: unknown, fallback: string): string {
@@ -17,7 +19,7 @@ function readableError(error: unknown, fallback: string): string {
 }
 
 /** The modes that actually do something today. The others are announced, not hidden. */
-const AVAILABLE: CompressionMode[] = ['guidance']
+const AVAILABLE: CompressionMode[] = ['guidance', 'maximum']
 
 function CompressPanel(): React.JSX.Element {
   const [status, setStatus] = useState<PanelStatus>({ kind: 'idle' })
@@ -51,12 +53,24 @@ function CompressPanel(): React.JSX.Element {
         // Declining the warning is a normal answer, not a failure. The modes
         // stay on screen so the user can pick another one straight away.
         setStatus({ kind: 'choosing', source })
-        setNote('Nothing was opened, and nothing left this computer.')
+        setNote(
+          mode === 'maximum'
+            ? 'Compression was cancelled. No file was changed.'
+            : 'Nothing was opened, and nothing left this computer.'
+        )
         return
       }
 
-      // The producing modes are not built yet; this branch arrives with them.
-      setStatus({ kind: 'choosing', source })
+      if (outcome.kind === 'produced') {
+        setStatus({ kind: 'produced', source: outcome.source, result: outcome.result })
+        return
+      }
+
+      setStatus({
+        kind: 'no-gain',
+        source: outcome.source,
+        attemptedSize: outcome.attemptedSize
+      })
     } catch (error) {
       console.error(error)
       setStatus({
@@ -155,6 +169,37 @@ function CompressPanel(): React.JSX.Element {
           <p className="xpert-note">
             When you download the compressed file, compare it with this number.
           </p>
+        </div>
+      )}
+
+      {status.kind === 'produced' && (
+        <div className="xpert-card">
+          <p className="xpert-explanation">Maximum compression is complete.</p>
+          <dl className="xpert-card-details">
+            <dt>Before</dt>
+            <dd>{formatSize(status.source.size)}</dd>
+            <dt>After</dt>
+            <dd>{formatSize(status.result.size)}</dd>
+          </dl>
+          <p className="xpert-note">
+            Saved {formatSize(status.source.size - status.result.size)}. The new PDF is in your
+            Xpert folder.
+          </p>
+        </div>
+      )}
+
+      {status.kind === 'no-gain' && (
+        <div className="xpert-card">
+          <p className="xpert-explanation">
+            The compressed version would not be smaller, so Xpert kept the original and did not
+            create a new file.
+          </p>
+          <dl className="xpert-card-details">
+            <dt>Before</dt>
+            <dd>{formatSize(status.source.size)}</dd>
+            <dt>Attempted result</dt>
+            <dd>{formatSize(status.attemptedSize)}</dd>
+          </dl>
         </div>
       )}
 
