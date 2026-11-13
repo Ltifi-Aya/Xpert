@@ -54,7 +54,6 @@ async function compressStandardDocumentWithProgress(
       mode: 'standard',
       source,
       attemptedSize: result.pdfBytes.byteLength,
-      reason: 'Recompressing supported JPEG images did not make the PDF smaller.',
       ignoredImageCount: result.ignoredImageCount
     }
   }

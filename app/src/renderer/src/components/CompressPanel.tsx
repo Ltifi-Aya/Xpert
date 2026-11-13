@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COMPRESSION_COPY } from '../copy/compression'
+import { COMPRESSION_COPY, COMPRESSION_NO_GAIN_COPY } from '../copy/compression'
 import { formatSize } from '../../../shared/format'
 import {
   COMPRESSION_MODES,
@@ -260,8 +260,7 @@ function CompressPanel(): React.JSX.Element {
       {status.kind === 'no-gain' && (
         <div className="xpert-card">
           <p className="xpert-explanation">
-            The compressed version would not be smaller, so Xpert kept the original and did not
-            create a new file.
+            {COMPRESSION_NO_GAIN_COPY[status.mode](status.ignoredImageCount)}
           </p>
           <dl className="xpert-card-details">
             <dt>Before</dt>

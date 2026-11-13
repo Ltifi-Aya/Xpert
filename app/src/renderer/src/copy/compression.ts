@@ -73,3 +73,15 @@ export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
     ignoredImagesLabel: 'Images left unchanged'
   }
 }
+
+export const COMPRESSION_NO_GAIN_COPY: Record<
+  'maximum' | 'standard',
+  (ignoredImageCount: number) => string
+> = {
+  maximum: () =>
+    'This document is already more compact than its pages rendered as pictures. Maximum mode works best on scans.',
+  standard: (ignoredImageCount) =>
+    ignoredImageCount === 0
+      ? 'Standard did not make the PDF smaller. It can only recompress supported JPEG images, which may be absent or already compact.'
+      : `Standard did not make the PDF smaller. It only recompresses supported JPEG images; ${ignoredImageCount} other image${ignoredImageCount === 1 ? '' : 's'} were left unchanged.`
+}

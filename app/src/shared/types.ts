@@ -70,6 +70,5 @@ export type CompressionOutcome =
       mode: 'maximum' | 'standard'
       source: ChosenDocument
       attemptedSize: number
-      reason: string
       ignoredImageCount: number
     }

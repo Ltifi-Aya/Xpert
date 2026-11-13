@@ -97,7 +97,6 @@ async function compressMaximumDocumentWithConfirmation(
       mode: 'maximum',
       source,
       attemptedSize: compressedBytes.byteLength,
-      reason: 'The rendered PDF was not smaller than the original.',
       ignoredImageCount: 0
     }
   }
