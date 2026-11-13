@@ -1,0 +1,5 @@
+{
+  "name": "xpert-standard-inventory-smoke",
+  "private": true,
+  "main": "../../out/standard-inventory-smoke/main/main.js"
+}

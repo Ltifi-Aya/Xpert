@@ -1,4 +1,4 @@
-import type { CompressionMode } from '../../../shared/types'
+import type { CompressionMode, CompressionProgress } from '../../../shared/types'
 
 /**
  * Everything the user reads about compression lives here, in one file, so the
@@ -13,6 +13,9 @@ export interface ModeCopy {
   promise: string
   warning: string | null
   steps: string[]
+  progress: (progress: CompressionProgress) => string
+  complete: string | null
+  ignoredImagesLabel: string | null
 }
 
 export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
@@ -27,7 +30,10 @@ export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
       'The website prepares the file, then offers a "Download compressed PDF" button.',
       'The downloaded file is in your Downloads folder. Compare its size with the one Xpert showed you.',
       'Remember: the document has been sent to a company in Spain. Only do this when the document is not confidential.'
-    ]
+    ],
+    progress: () => '',
+    complete: null,
+    ignoredImagesLabel: null
   },
   maximum: {
     title: 'Maximum compression',
@@ -40,7 +46,13 @@ export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
       'All those pictures are assembled back into a new PDF, in the same order.',
       'Your original document is untouched. The new one is in your Xpert folder.',
       'Because the pages are now pictures, the text inside them cannot be selected any more. That is why this mode suits documents that were scanned, where the text was never selectable to begin with.'
-    ]
+    ],
+    progress: (progress) =>
+      progress.kind === 'page'
+        ? `Rendering page ${progress.pageNumber} of ${progress.pageCount}…`
+        : `Compressing image ${progress.imageNumber} of ${progress.imageCount}…`,
+    complete: 'Maximum compression is complete.',
+    ignoredImagesLabel: null
   },
   standard: {
     title: 'Standard compression',
@@ -52,6 +64,24 @@ export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
       'The text is not touched at all: it stays selectable, searchable and copyable.',
       'A picture stored in a format Xpert cannot read is left exactly as it was, so nothing breaks.',
       'Your original document is untouched. The new one is in your Xpert folder.'
-    ]
+    ],
+    progress: (progress) =>
+      progress.kind === 'image'
+        ? `Compressing image ${progress.imageNumber} of ${progress.imageCount}…`
+        : `Rendering page ${progress.pageNumber} of ${progress.pageCount}…`,
+    complete: 'Standard compression is complete.',
+    ignoredImagesLabel: 'Images left unchanged'
   }
+}
+
+export const COMPRESSION_NO_GAIN_COPY: Record<
+  'maximum' | 'standard',
+  (ignoredImageCount: number) => string
+> = {
+  maximum: () =>
+    'This document is already more compact than its pages rendered as pictures. Maximum mode works best on scans.',
+  standard: (ignoredImageCount) =>
+    ignoredImageCount === 0
+      ? 'Standard did not make the PDF smaller. It can only recompress supported JPEG images, which may be absent or already compact.'
+      : `Standard did not make the PDF smaller. It only recompresses supported JPEG images; ${ignoredImageCount} other image${ignoredImageCount === 1 ? '' : 's'} were left unchanged.`
 }

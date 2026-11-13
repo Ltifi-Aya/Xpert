@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { join, basename, extname } from 'path'
-import { stat, mkdir, access } from 'fs/promises'
+import { stat, mkdir, access, writeFile } from 'fs/promises'
 import type { ChosenDocument } from '../../shared/types'
 
 /**
@@ -40,6 +40,33 @@ export async function outputFolder(): Promise<string> {
   const folder = join(app.getPath('documents'), 'Xpert')
   await mkdir(folder, { recursive: true })
   return folder
+}
+
+function isAlreadyExistsError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'EEXIST'
+}
+
+/** Writes to the first free name, using exclusive creation to avoid overwrite races. */
+export async function writeWithoutOverwrite(
+  folder: string,
+  fileName: string,
+  contents: Uint8Array
+): Promise<string> {
+  const extension = extname(fileName)
+  const stem = basename(fileName, extension)
+
+  for (let attempt = 1; ; attempt++) {
+    const candidateName = attempt === 1 ? fileName : `${stem} (${attempt})${extension}`
+    const candidate = join(folder, candidateName)
+    try {
+      await writeFile(candidate, contents, { flag: 'wx' })
+      return candidate
+    } catch (error) {
+      if (!isAlreadyExistsError(error)) {
+        throw error
+      }
+    }
+  }
 }
 
 /**

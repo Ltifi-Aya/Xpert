@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COMPRESSION_COPY } from '../copy/compression'
+import { COMPRESSION_COPY, COMPRESSION_NO_GAIN_COPY } from '../copy/compression'
 import { formatSize } from '../../../shared/format'
 import {
   COMPRESSION_MODES,
@@ -20,8 +20,20 @@ type PanelStatus =
       progress?: CompressionProgress
     }
   | { kind: 'guided'; source: ChosenDocument }
-  | { kind: 'produced'; source: ChosenDocument; result: ChosenDocument }
-  | { kind: 'no-gain'; source: ChosenDocument; attemptedSize: number }
+  | {
+      kind: 'produced'
+      mode: 'maximum' | 'standard'
+      source: ChosenDocument
+      result: ChosenDocument
+      ignoredImageCount: number
+    }
+  | {
+      kind: 'no-gain'
+      mode: 'maximum' | 'standard'
+      source: ChosenDocument
+      attemptedSize: number
+      ignoredImageCount: number
+    }
   | { kind: 'failed'; source: ChosenDocument | null; message: string }
 
 function readableError(error: unknown, fallback: string): string {
@@ -29,7 +41,7 @@ function readableError(error: unknown, fallback: string): string {
 }
 
 /** The modes that actually do something today. The others are announced, not hidden. */
-const AVAILABLE: CompressionMode[] = ['guidance', 'maximum']
+const AVAILABLE: CompressionMode[] = ['guidance', 'maximum', 'standard']
 
 function CompressPanel(): React.JSX.Element {
   const [status, setStatus] = useState<PanelStatus>({ kind: 'idle' })
@@ -52,7 +64,7 @@ function CompressPanel(): React.JSX.Element {
     setNote(null)
     setStatus({ kind: 'running', source, mode })
     const unsubscribeProgress =
-      mode === 'maximum'
+      mode !== 'guidance'
         ? window.api.onCompressionProgress((progress) => {
             setStatus((current) =>
               current.kind === 'running' ? { ...current, progress } : current
@@ -81,14 +93,22 @@ function CompressPanel(): React.JSX.Element {
       }
 
       if (outcome.kind === 'produced') {
-        setStatus({ kind: 'produced', source: outcome.source, result: outcome.result })
+        setStatus({
+          kind: 'produced',
+          mode: outcome.mode,
+          source: outcome.source,
+          result: outcome.result,
+          ignoredImageCount: outcome.ignoredImageCount
+        })
         return
       }
 
       setStatus({
         kind: 'no-gain',
+        mode: outcome.mode,
         source: outcome.source,
-        attemptedSize: outcome.attemptedSize
+        attemptedSize: outcome.attemptedSize,
+        ignoredImageCount: outcome.ignoredImageCount
       })
     } catch (error) {
       console.error(error)
@@ -164,9 +184,9 @@ function CompressPanel(): React.JSX.Element {
                   </button>
                 </div>
 
-                {busy && mode === 'maximum' && status.progress !== undefined && (
+                {busy && status.progress !== undefined && (
                   <p className="xpert-note">
-                    Rendering page {status.progress.pageNumber} of {status.progress.pageCount}…
+                    {copy.progress(status.progress)}
                   </p>
                 )}
 
@@ -201,12 +221,18 @@ function CompressPanel(): React.JSX.Element {
 
       {status.kind === 'produced' && (
         <div className="xpert-card">
-          <p className="xpert-explanation">Maximum compression is complete.</p>
+          <p className="xpert-explanation">{COMPRESSION_COPY[status.mode].complete}</p>
           <dl className="xpert-card-details">
             <dt>Before</dt>
             <dd>{formatSize(status.source.size)}</dd>
             <dt>After</dt>
             <dd>{formatSize(status.result.size)}</dd>
+            {COMPRESSION_COPY[status.mode].ignoredImagesLabel !== null && (
+              <>
+                <dt>{COMPRESSION_COPY[status.mode].ignoredImagesLabel}</dt>
+                <dd>{status.ignoredImageCount}</dd>
+              </>
+            )}
           </dl>
           <p className="xpert-note">
             Saved {formatSize(status.source.size - status.result.size)}. The new PDF is in your
@@ -234,14 +260,19 @@ function CompressPanel(): React.JSX.Element {
       {status.kind === 'no-gain' && (
         <div className="xpert-card">
           <p className="xpert-explanation">
-            The compressed version would not be smaller, so Xpert kept the original and did not
-            create a new file.
+            {COMPRESSION_NO_GAIN_COPY[status.mode](status.ignoredImageCount)}
           </p>
           <dl className="xpert-card-details">
             <dt>Before</dt>
             <dd>{formatSize(status.source.size)}</dd>
             <dt>Attempted result</dt>
             <dd>{formatSize(status.attemptedSize)}</dd>
+            {COMPRESSION_COPY[status.mode].ignoredImagesLabel !== null && (
+              <>
+                <dt>{COMPRESSION_COPY[status.mode].ignoredImagesLabel}</dt>
+                <dd>{status.ignoredImageCount}</dd>
+              </>
+            )}
           </dl>
         </div>
       )}

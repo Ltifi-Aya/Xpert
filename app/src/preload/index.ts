@@ -13,12 +13,23 @@ function isCompressionProgress(value: unknown): value is CompressionProgress {
     return false
   }
   const record = value as Record<string, unknown>
-  return (
-    Number.isInteger(record.pageNumber) &&
-    (record.pageNumber as number) > 0 &&
-    Number.isInteger(record.pageCount) &&
-    (record.pageCount as number) >= (record.pageNumber as number)
-  )
+  if (record.kind === 'page') {
+    return (
+      Number.isInteger(record.pageNumber) &&
+      (record.pageNumber as number) > 0 &&
+      Number.isInteger(record.pageCount) &&
+      (record.pageCount as number) >= (record.pageNumber as number)
+    )
+  }
+  if (record.kind === 'image') {
+    return (
+      Number.isInteger(record.imageNumber) &&
+      (record.imageNumber as number) > 0 &&
+      Number.isInteger(record.imageCount) &&
+      (record.imageCount as number) >= (record.imageNumber as number)
+    )
+  }
+  return false
 }
 
 // Custom APIs for renderer.

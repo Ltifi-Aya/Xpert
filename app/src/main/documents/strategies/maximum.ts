@@ -1,8 +1,8 @@
-import { basename, extname, join } from 'path'
-import { readFile, writeFile } from 'fs/promises'
+import { basename, extname } from 'path'
+import { readFile } from 'fs/promises'
 import { BrowserWindow, dialog } from 'electron'
 import { PDFDocument } from 'pdf-lib'
-import { describe, markProduced, outputFolder } from '../files'
+import { describe, markProduced, outputFolder, writeWithoutOverwrite } from '../files'
 import { openPdfPageRenderer } from '../page-renderer'
 import { formatSize } from '../../../shared/format'
 import type { ChosenDocument, CompressionOutcome, CompressionProgress } from '../../../shared/types'
@@ -36,32 +36,6 @@ async function confirmMaximumCompression(source: ChosenDocument): Promise<boolea
   return response === 1
 }
 
-function isAlreadyExistsError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'EEXIST'
-}
-
-async function writeWithoutOverwrite(
-  folder: string,
-  fileName: string,
-  contents: Uint8Array
-): Promise<string> {
-  const extension = extname(fileName)
-  const stem = basename(fileName, extension)
-
-  for (let attempt = 1; ; attempt++) {
-    const candidateName = attempt === 1 ? fileName : `${stem} (${attempt})${extension}`
-    const candidate = join(folder, candidateName)
-    try {
-      await writeFile(candidate, contents, { flag: 'wx' })
-      return candidate
-    } catch (error) {
-      if (!isAlreadyExistsError(error)) {
-        throw error
-      }
-    }
-  }
-}
-
 async function renderMaximumPdf(
   sourceBytes: Uint8Array,
   onProgress: (progress: CompressionProgress) => void
@@ -71,7 +45,7 @@ async function renderMaximumPdf(
 
   try {
     for (let pageNumber = 1; pageNumber <= renderer.pageCount; pageNumber++) {
-      onProgress({ pageNumber, pageCount: renderer.pageCount })
+      onProgress({ kind: 'page', pageNumber, pageCount: renderer.pageCount })
       const rendered = await renderer.renderPage(pageNumber, RENDER_SCALE, MAXIMUM_JPEG_QUALITY)
       const image = await compressed.embedJpg(rendered.jpeg)
       const page = compressed.addPage([rendered.width, rendered.height])
@@ -120,9 +94,10 @@ async function compressMaximumDocumentWithConfirmation(
   if (compressedBytes.byteLength >= source.size) {
     return {
       kind: 'no-gain',
+      mode: 'maximum',
       source,
       attemptedSize: compressedBytes.byteLength,
-      reason: 'The rendered PDF was not smaller than the original.'
+      ignoredImageCount: 0
     }
   }
 
@@ -138,9 +113,11 @@ async function compressMaximumDocumentWithConfirmation(
   const result = await describe(target)
   return {
     kind: 'produced',
+    mode: 'maximum',
     source,
     result,
-    saved: source.size - result.size
+    saved: source.size - result.size,
+    ignoredImageCount: 0
   }
 }
 

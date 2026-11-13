@@ -1,5 +1,6 @@
 import { guideToOnlineCompression } from './strategies/guidance'
 import { compressMaximumDocument } from './strategies/maximum'
+import { compressStandardDocument } from './strategies/standard'
 import type { CompressionMode, CompressionOutcome, CompressionProgress } from '../../shared/types'
 
 /**
@@ -21,6 +22,6 @@ export async function compressDocument(
     case 'maximum':
       return compressMaximumDocument(filePath, onProgress)
     case 'standard':
-      throw new Error('Standard compression is not available yet.')
+      return compressStandardDocument(filePath, onProgress)
   }
 }
