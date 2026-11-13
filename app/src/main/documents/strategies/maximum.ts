@@ -45,7 +45,7 @@ async function renderMaximumPdf(
 
   try {
     for (let pageNumber = 1; pageNumber <= renderer.pageCount; pageNumber++) {
-      onProgress({ pageNumber, pageCount: renderer.pageCount })
+      onProgress({ kind: 'page', pageNumber, pageCount: renderer.pageCount })
       const rendered = await renderer.renderPage(pageNumber, RENDER_SCALE, MAXIMUM_JPEG_QUALITY)
       const image = await compressed.embedJpg(rendered.jpeg)
       const page = compressed.addPage([rendered.width, rendered.height])
@@ -94,9 +94,11 @@ async function compressMaximumDocumentWithConfirmation(
   if (compressedBytes.byteLength >= source.size) {
     return {
       kind: 'no-gain',
+      mode: 'maximum',
       source,
       attemptedSize: compressedBytes.byteLength,
-      reason: 'The rendered PDF was not smaller than the original.'
+      reason: 'The rendered PDF was not smaller than the original.',
+      ignoredImageCount: 0
     }
   }
 
@@ -112,9 +114,11 @@ async function compressMaximumDocumentWithConfirmation(
   const result = await describe(target)
   return {
     kind: 'produced',
+    mode: 'maximum',
     source,
     result,
-    saved: source.size - result.size
+    saved: source.size - result.size,
+    ignoredImageCount: 0
   }
 }
 

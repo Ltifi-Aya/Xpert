@@ -82,8 +82,10 @@ async function runSmokeTest(): Promise<void> {
     }
     if (
       progressUpdates.length !== 2 ||
-      progressUpdates.some((progress, index) => progress.pageNumber !== index + 1) ||
-      progressUpdates.some((progress) => progress.pageCount !== 2)
+      progressUpdates.some(
+        (progress, index) => progress.kind !== 'page' || progress.pageNumber !== index + 1
+      ) ||
+      progressUpdates.some((progress) => progress.kind !== 'page' || progress.pageCount !== 2)
     ) {
       throw new Error('The renderer must report progress for each page in order.')
     }

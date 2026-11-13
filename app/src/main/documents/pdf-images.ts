@@ -40,7 +40,7 @@ export interface PdfImagesCompressionResult {
   pdfBytes: Uint8Array
   imageCount: number
   compressedImageCount: number
-  skippedImageCount: number
+  ignoredImageCount: number
   originalImageBytes: number
   compressedImageBytes: number
 }
@@ -247,6 +247,7 @@ export async function recompressPdfImages(
   const document = await PDFDocument.load(pdfBytes)
   const images = inspectDocumentImages(document)
   let compressedImageCount = 0
+  let ignoredImageCount = 0
   let originalImageBytes = 0
   let compressedImageBytes = 0
 
@@ -255,6 +256,7 @@ export async function recompressPdfImages(
     onProgress({ imageNumber: index + 1, imageCount: images.length })
 
     if (!image.canvasCandidate) {
+      ignoredImageCount++
       continue
     }
 
@@ -287,7 +289,7 @@ export async function recompressPdfImages(
     pdfBytes: compressedImageCount === 0 ? pdfBytes : await document.save(),
     imageCount: images.length,
     compressedImageCount,
-    skippedImageCount: images.length - compressedImageCount,
+    ignoredImageCount,
     originalImageBytes,
     compressedImageBytes
   }

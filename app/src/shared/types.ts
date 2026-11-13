@@ -38,11 +38,10 @@ export const COMPRESSION_MODES = ['guidance', 'maximum', 'standard'] as const
 
 export type CompressionMode = (typeof COMPRESSION_MODES)[number]
 
-/** Progress through a page-by-page compression operation. */
-export interface CompressionProgress {
-  pageNumber: number
-  pageCount: number
-}
+/** Progress through a page- or image-by-image compression operation. */
+export type CompressionProgress =
+  | { kind: 'page'; pageNumber: number; pageCount: number }
+  | { kind: 'image'; imageNumber: number; imageCount: number }
 
 /**
  * What came out of a compression attempt.
@@ -59,9 +58,18 @@ export type CompressionOutcome =
   /** A smaller document was written to the Xpert folder. */
   | {
       kind: 'produced'
+      mode: 'maximum' | 'standard'
       source: ChosenDocument
       result: ChosenDocument
       saved: number
+      ignoredImageCount: number
     }
   /** The result was not smaller, so it was discarded and the original kept. */
-  | { kind: 'no-gain'; source: ChosenDocument; attemptedSize: number; reason: string }
+  | {
+      kind: 'no-gain'
+      mode: 'maximum' | 'standard'
+      source: ChosenDocument
+      attemptedSize: number
+      reason: string
+      ignoredImageCount: number
+    }

@@ -164,9 +164,11 @@ function CompressPanel(): React.JSX.Element {
                   </button>
                 </div>
 
-                {busy && mode === 'maximum' && status.progress !== undefined && (
+                {busy && status.progress !== undefined && (
                   <p className="xpert-note">
-                    Rendering page {status.progress.pageNumber} of {status.progress.pageCount}…
+                    {status.progress.kind === 'page'
+                      ? `Rendering page ${status.progress.pageNumber} of ${status.progress.pageCount}…`
+                      : `Compressing image ${status.progress.imageNumber} of ${status.progress.imageCount}…`}
                   </p>
                 )}
 

@@ -119,7 +119,7 @@ async function runSmokeTest(): Promise<void> {
     )
     console.log('Recompressed image objects.')
     assert(result.compressedImageCount === 2, 'Both supported JPEG images must be recompressed.')
-    assert(result.skippedImageCount === 1, 'The unsupported image must be skipped.')
+    assert(result.ignoredImageCount === 1, 'The unsupported image must be ignored.')
     assert(result.imageCount === 3, 'Progress must include all image XObjects.')
     assert(
       progress.length === 3 &&
