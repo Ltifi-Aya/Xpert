@@ -60,7 +60,7 @@ async function createPdfWithImages(jpegs: Uint8Array[]): Promise<Uint8Array> {
 }
 
 async function extractPageText(pdfBytes: Uint8Array): Promise<string[]> {
-  const document = await getDocument({ data: pdfBytes }).promise
+  const document = await getDocument({ data: pdfBytes.slice() }).promise
   try {
     const pages: string[] = []
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
