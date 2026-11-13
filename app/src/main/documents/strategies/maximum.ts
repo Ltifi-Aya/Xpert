@@ -1,8 +1,8 @@
-import { basename, extname, join } from 'path'
-import { readFile, writeFile } from 'fs/promises'
+import { basename, extname } from 'path'
+import { readFile } from 'fs/promises'
 import { BrowserWindow, dialog } from 'electron'
 import { PDFDocument } from 'pdf-lib'
-import { describe, markProduced, outputFolder } from '../files'
+import { describe, markProduced, outputFolder, writeWithoutOverwrite } from '../files'
 import { openPdfPageRenderer } from '../page-renderer'
 import { formatSize } from '../../../shared/format'
 import type { ChosenDocument, CompressionOutcome, CompressionProgress } from '../../../shared/types'
@@ -34,32 +34,6 @@ async function confirmMaximumCompression(source: ChosenDocument): Promise<boolea
     : await dialog.showMessageBox(warning)
 
   return response === 1
-}
-
-function isAlreadyExistsError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'EEXIST'
-}
-
-async function writeWithoutOverwrite(
-  folder: string,
-  fileName: string,
-  contents: Uint8Array
-): Promise<string> {
-  const extension = extname(fileName)
-  const stem = basename(fileName, extension)
-
-  for (let attempt = 1; ; attempt++) {
-    const candidateName = attempt === 1 ? fileName : `${stem} (${attempt})${extension}`
-    const candidate = join(folder, candidateName)
-    try {
-      await writeFile(candidate, contents, { flag: 'wx' })
-      return candidate
-    } catch (error) {
-      if (!isAlreadyExistsError(error)) {
-        throw error
-      }
-    }
-  }
 }
 
 async function renderMaximumPdf(

@@ -27,6 +27,65 @@ async function handleRequest(request: PageRenderRequest): Promise<PageRenderResp
     return { requestId: request.requestId, kind: 'loaded', pageCount: pdfDocument.numPages }
   }
 
+  if (request.action === 'encode-image') {
+    if (request.imageBytes.byteLength === 0) {
+      throw new Error('The image is empty.')
+    }
+    if (!Number.isFinite(request.quality) || request.quality < 0 || request.quality > 1) {
+      throw new Error('JPEG quality must be between zero and one.')
+    }
+
+    const imageUrl = URL.createObjectURL(
+      new Blob([request.imageBytes.slice().buffer], { type: 'image/jpeg' })
+    )
+    const image = new Image()
+    image.src = imageUrl
+    try {
+      await image.decode()
+    } catch (error) {
+      URL.revokeObjectURL(imageUrl)
+      throw new Error('Chromium could not decode the JPEG source image.', { cause: error })
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+
+    try {
+      const context = canvas.getContext('2d')
+      if (context === null) {
+        throw new Error('Chromium could not create an image canvas.')
+      }
+
+      context.drawImage(image, 0, 0)
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (result) => {
+            if (result === null) {
+              reject(new Error('Chromium could not encode the image as JPEG.'))
+            } else {
+              resolve(result)
+            }
+          },
+          'image/jpeg',
+          request.quality
+        )
+      })
+
+      return {
+        requestId: request.requestId,
+        kind: 'image-encoded',
+        jpeg: new Uint8Array(await blob.arrayBuffer()),
+        width: image.naturalWidth,
+        height: image.naturalHeight
+      }
+    } finally {
+      URL.revokeObjectURL(imageUrl)
+      canvas.width = 0
+      canvas.height = 0
+    }
+  }
+
   if (pdfDocument === null) {
     throw new Error('Load a PDF before rendering a page.')
   }

@@ -8,6 +8,7 @@ const REQUEST_TIMEOUT_MS = 60_000
 export interface PdfPageRenderer {
   pageCount: number
   renderPage(pageNumber: number, scale: number, quality: number): Promise<RenderedPdfPage>
+  encodeImage(imageBytes: Uint8Array, quality: number): Promise<RenderedPdfPage>
   close(): void
 }
 
@@ -30,6 +31,7 @@ function isPageRenderResponse(value: unknown): value is PageRenderResponse {
     case 'loaded':
       return Number.isInteger(record.pageCount) && (record.pageCount as number) > 0
     case 'rendered':
+    case 'image-encoded':
       return (
         record.jpeg instanceof Uint8Array &&
         typeof record.width === 'number' &&
@@ -140,6 +142,7 @@ export async function openPdfPageRenderer(pdfData: Uint8Array): Promise<PdfPageR
     payload:
       | { action: 'load'; pdfData: Uint8Array }
       | { action: 'render'; pageNumber: number; scale: number; quality: number }
+      | { action: 'encode-image'; imageBytes: Uint8Array; quality: number }
   ): Promise<PageRenderResponse> => {
     if (closed || rendererWindow.isDestroyed()) {
       return Promise.reject(new Error('The PDF page renderer is closed.'))
@@ -197,6 +200,22 @@ export async function openPdfPageRenderer(pdfData: Uint8Array): Promise<PdfPageR
           throw new Error('The PDF page renderer returned an unexpected page response.')
         }
         return { jpeg: rendered.jpeg, width: rendered.width, height: rendered.height }
+      },
+      encodeImage: async (imageBytes, quality) => {
+        if (imageBytes.byteLength === 0) {
+          throw new Error('The image is empty.')
+        }
+        if (!Number.isFinite(quality) || quality < 0 || quality > 1) {
+          throw new Error('JPEG quality must be between zero and one.')
+        }
+        const encoded = await request({ action: 'encode-image', imageBytes, quality })
+        if (encoded.kind === 'error') {
+          throw new Error(encoded.message)
+        }
+        if (encoded.kind !== 'image-encoded') {
+          throw new Error('The PDF page renderer returned an unexpected image response.')
+        }
+        return { jpeg: encoded.jpeg, width: encoded.width, height: encoded.height }
       },
       close: cleanup
     }

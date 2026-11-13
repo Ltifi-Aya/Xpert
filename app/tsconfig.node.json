@@ -4,11 +4,15 @@
     "electron.vite.config.*",
     "electron.vite.page-render-smoke.config.ts",
     "electron.vite.maximum-smoke.config.ts",
+    "electron.vite.standard-image-smoke.config.ts",
+    "electron.vite.standard-inventory-smoke.config.ts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
     "tests/page-render-smoke/**/*.ts",
-    "tests/maximum-compression-smoke/**/*.ts"
+    "tests/maximum-compression-smoke/**/*.ts",
+    "tests/standard-inventory-smoke/**/*.ts",
+    "tests/standard-image-smoke/**/*.ts"
   ],
   "compilerOptions": {
     "composite": true,

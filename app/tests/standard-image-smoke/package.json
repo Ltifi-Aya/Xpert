@@ -1,0 +1,5 @@
+{
+  "name": "xpert-standard-image-smoke",
+  "private": true,
+  "main": "../../out/standard-image-smoke/main/main.js"
+}

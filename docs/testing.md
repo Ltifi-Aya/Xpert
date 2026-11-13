@@ -40,6 +40,11 @@ qpdf on the same file: about −1%, which is why ADR 0003 was superseded.
 
 ## Standard compression
 
+- [ ] `npm run test:standard-inventory` lists image XObjects and classifies their
+      PDF filters without decoding them. Pass a PDF path after `--` to print its
+      inventory, for example `npm run test:standard-inventory -- "C:\path\file.pdf"`.
+- [ ] `npm run test:standard-image` recompresses one JPEG image with Chromium and
+      replaces its stream in the PDF without changing its dimensions.
 - [ ] The text is still selectable.
 - [ ] The images are still readable.
 - [ ] Measured gain on `GP_01`: ______ %
