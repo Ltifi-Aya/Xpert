@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Versions from './components/Versions'
 import CompressPanel from './components/CompressPanel'
+import WordToPdfPanel from './components/WordToPdfPanel'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 
@@ -184,6 +185,8 @@ function App(): React.JSX.Element {
 
         {merge.kind === 'failed' && <p className="xpert-error">{merge.message}</p>}
       </section>
+
+      <WordToPdfPanel />
 
       <CompressPanel />
 

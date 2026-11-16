@@ -27,6 +27,17 @@ export interface MergedDocument {
   sourceCount: number
 }
 
+/** The original Word document and the new PDF produced from it. */
+export interface WordConversionResult {
+  source: ChosenDocument
+  result: ChosenDocument
+}
+
+/** iLovePDF guidance never uploads the document from Xpert. */
+export type WordGuidanceOutcome =
+  | { kind: 'guided'; source: ChosenDocument }
+  | { kind: 'cancelled' }
+
 /** Hard limits of local processing. Shown to the user, not just enforced. */
 export const MERGE_LIMITS = {
   minFiles: 2,

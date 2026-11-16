@@ -5,7 +5,9 @@ import type {
   CompressionMode,
   CompressionOutcome,
   CompressionProgress,
-  MergedDocument
+  MergedDocument,
+  WordConversionResult,
+  WordGuidanceOutcome
 } from '../shared/types'
 
 function isCompressionProgress(value: unknown): value is CompressionProgress {
@@ -39,6 +41,13 @@ const api = {
   chooseDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose'),
   choosePdfDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose-pdf'),
   choosePdfDocuments: (): Promise<ChosenDocument[]> => ipcRenderer.invoke('doc:choose-pdfs'),
+  chooseWordDocument: (): Promise<ChosenDocument | null> =>
+    ipcRenderer.invoke('doc:choose-word'),
+  isWordInstalled: (): Promise<boolean> => ipcRenderer.invoke('doc:word-installed'),
+  convertWordDocument: (filePath: string): Promise<WordConversionResult> =>
+    ipcRenderer.invoke('doc:convert-word', filePath),
+  guideWordConversion: (filePath: string): Promise<WordGuidanceOutcome> =>
+    ipcRenderer.invoke('doc:guide-word', filePath),
   mergePdfDocuments: (filePaths: string[]): Promise<MergedDocument> =>
     ipcRenderer.invoke('doc:merge', filePaths),
   compressDocument: (mode: CompressionMode, filePath: string): Promise<CompressionOutcome> =>
