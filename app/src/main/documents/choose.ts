@@ -46,6 +46,21 @@ export async function choosePdfDocument(): Promise<ChosenDocument | null> {
   return accept(result.filePaths[0])
 }
 
+/** A Word document, for local conversion to PDF. */
+export async function chooseWordDocument(): Promise<ChosenDocument | null> {
+  const result = await dialog.showOpenDialog({
+    title: 'Choose a Word document',
+    properties: ['openFile'],
+    filters: [{ name: 'Word documents', extensions: ['doc', 'docx'] }]
+  })
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return null
+  }
+
+  return accept(result.filePaths[0])
+}
+
 /** Same dialog, but accepting several PDF files at once. */
 export async function choosePdfDocuments(): Promise<ChosenDocument[]> {
   const result = await dialog.showOpenDialog({

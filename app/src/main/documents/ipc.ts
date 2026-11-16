@@ -1,7 +1,14 @@
 import { ipcMain, shell } from 'electron'
-import { chooseDocument, choosePdfDocument, choosePdfDocuments } from './choose'
+import { extname } from 'path'
+import {
+  chooseDocument,
+  choosePdfDocument,
+  choosePdfDocuments,
+  chooseWordDocument
+} from './choose'
 import { mergePdfDocuments } from './merge'
 import { compressDocument } from './compression'
+import { convertWordDocument, guideWordConversion, isWordInstalled } from './word'
 import { wasChosen, wasProduced } from './files'
 import { COMPRESSION_MODES, MERGE_LIMITS, type CompressionMode } from '../../shared/types'
 
@@ -41,6 +48,14 @@ function assertChosenFile(value: unknown): string {
   return value
 }
 
+function assertChosenWordFile(value: unknown): string {
+  const filePath = assertChosenFile(value)
+  if (!['.doc', '.docx'].includes(extname(filePath).toLowerCase())) {
+    throw new Error('Xpert can only convert a Word document you chose yourself.')
+  }
+  return filePath
+}
+
 function assertCompressionMode(value: unknown): CompressionMode {
   if (typeof value !== 'string' || !COMPRESSION_MODES.includes(value as CompressionMode)) {
     throw new Error('Unknown compression mode.')
@@ -56,6 +71,14 @@ export function registerDocumentHandlers(): void {
   ipcMain.handle('doc:choose', () => chooseDocument())
   ipcMain.handle('doc:choose-pdf', () => choosePdfDocument())
   ipcMain.handle('doc:choose-pdfs', () => choosePdfDocuments())
+  ipcMain.handle('doc:choose-word', () => chooseWordDocument())
+  ipcMain.handle('doc:word-installed', () => isWordInstalled())
+  ipcMain.handle('doc:convert-word', (_event, filePath: unknown) =>
+    convertWordDocument(assertChosenWordFile(filePath))
+  )
+  ipcMain.handle('doc:guide-word', (_event, filePath: unknown) =>
+    guideWordConversion(assertChosenWordFile(filePath))
+  )
   ipcMain.handle('doc:merge', (_event, filePaths: unknown) =>
     mergePdfDocuments(assertFilePaths(filePaths))
   )
