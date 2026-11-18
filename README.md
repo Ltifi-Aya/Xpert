@@ -98,9 +98,25 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 ## How I work
 
 - One **GitHub issue** per task, one **branch** per feature.
+- Open a **pull request** from the feature branch to `main`; merge only after the tests pass.
 - Small, frequent commits: `feat:`, `fix:`, `docs:`, `test:`, `infra:`.
 - `NOTES.md`: every problem I run into and how I solved it.
 - I write the code myself first; AI reviews and explains, it doesn't do the work for me.
+
+## Lessons learned
+
+- PDF.js and `.slice()`.
+- Why Maximum mode makes your CV grow.
+
+## Current status
+
+| Feature | Status |
+|---|---|
+| Merge PDFs | ✅ Done |
+| Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Done |
+| Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Done |
+| Translation guidance (DeepL) | ⏳ Planned |
+| Windows installer and v0.1.0 release | ⏳ Planned |
 
 ## License
 
