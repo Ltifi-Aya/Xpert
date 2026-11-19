@@ -6,6 +6,7 @@ import type {
   CompressionOutcome,
   CompressionProgress,
   MergedDocument,
+  TranslationGuidanceOutcome,
   WordConversionResult,
   WordGuidanceOutcome
 } from '../shared/types'
@@ -48,6 +49,8 @@ const api = {
     ipcRenderer.invoke('doc:convert-word', filePath),
   guideWordConversion: (filePath: string): Promise<WordGuidanceOutcome> =>
     ipcRenderer.invoke('doc:guide-word', filePath),
+  guideDocumentTranslation: (filePath: string): Promise<TranslationGuidanceOutcome> =>
+    ipcRenderer.invoke('doc:guide-translation', filePath),
   mergePdfDocuments: (filePaths: string[]): Promise<MergedDocument> =>
     ipcRenderer.invoke('doc:merge', filePaths),
   compressDocument: (mode: CompressionMode, filePath: string): Promise<CompressionOutcome> =>

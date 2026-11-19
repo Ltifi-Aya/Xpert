@@ -44,6 +44,10 @@ These cannot be answered from the desk — they go to the first user. The first 
 
 Recommendation: answer the four questions above with the first user, then reopen this ADR and choose. The likely shape, if the answers confirm the need, is the **understanding mode first** — it is the cheapest path to a useful feature and the least dangerous for confidentiality.
 
+## Interim decision
+
+Until a backend is available, Xpert offers only guidance to DeepL's document translation page. Before opening DeepL, Xpert displays a native warning that the document would be sent to an online service operated by a company based in Germany, and that confidential documents should not be used. Xpert does not upload or send any document automatically; the user decides whether to upload it on DeepL.
+
 ## Consequences
 
 - Phase 1 scope is unchanged. The README keeps translation under "Later".

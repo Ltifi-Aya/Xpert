@@ -9,6 +9,7 @@ import {
 import { mergePdfDocuments } from './merge'
 import { compressDocument } from './compression'
 import { convertWordDocument, guideWordConversion, isWordInstalled } from './word'
+import { guideDocumentTranslation } from './translation'
 import { wasChosen, wasProduced } from './files'
 import { COMPRESSION_MODES, MERGE_LIMITS, type CompressionMode } from '../../shared/types'
 
@@ -78,6 +79,9 @@ export function registerDocumentHandlers(): void {
   )
   ipcMain.handle('doc:guide-word', (_event, filePath: unknown) =>
     guideWordConversion(assertChosenWordFile(filePath))
+  )
+  ipcMain.handle('doc:guide-translation', (_event, filePath: unknown) =>
+    guideDocumentTranslation(assertChosenFile(filePath))
   )
   ipcMain.handle('doc:merge', (_event, filePaths: unknown) =>
     mergePdfDocuments(assertFilePaths(filePaths))

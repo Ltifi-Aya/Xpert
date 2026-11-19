@@ -34,9 +34,14 @@ export interface WordConversionResult {
 }
 
 /** iLovePDF guidance never uploads the document from Xpert. */
-export type WordGuidanceOutcome =
+export type WordGuidanceOutcome = { kind: 'guided'; source: ChosenDocument } | { kind: 'cancelled' }
+
+/** DeepL guidance never uploads the document from Xpert. */
+export type TranslationGuidanceOutcome =
   | { kind: 'guided'; source: ChosenDocument }
-  | { kind: 'cancelled' }
+  | {
+      kind: 'cancelled'
+    }
 
 /** Hard limits of local processing. Shown to the user, not just enforced. */
 export const MERGE_LIMITS = {

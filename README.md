@@ -29,7 +29,7 @@ When Xpert can't handle something (file too large, unsupported format), it point
 2. **"Help me" button**: end-to-end encrypted remote assistance. A relative sees the screen and shows where to click.
 3. **My computer**: device detection, then personalized help (keyboard and accents, shortcuts, taskbar, storage).
 
-**Later:** AI assistant, translation, Excel and PowerPoint, diagrams from hand-drawn sketches, meetings, files and cloud.
+**Later:** AI assistant, automatic translation, Excel and PowerPoint, diagrams from hand-drawn sketches, meetings, files and cloud.
 **Out of scope:** industry-specific software (ERP, CRM…), password storage (a guide to a trusted password manager instead).
 
 ## Architecture
@@ -115,7 +115,7 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 | Merge PDFs | ✅ Done |
 | Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Done |
 | Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Done |
-| Translation guidance (DeepL) | ⏳ Planned |
+| Translation guidance (DeepL; user uploads manually after warning) | ✅ Done |
 | Windows installer and v0.1.0 release | ⏳ Planned |
 
 ## License
