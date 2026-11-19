@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Versions from './components/Versions'
 import CompressPanel from './components/CompressPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
+import TranslationPanel from './components/TranslationPanel'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 
@@ -189,6 +190,8 @@ function App(): React.JSX.Element {
       <WordToPdfPanel />
 
       <CompressPanel />
+
+      <TranslationPanel />
 
       <Versions></Versions>
     </div>
