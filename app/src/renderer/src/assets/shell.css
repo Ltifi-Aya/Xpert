@@ -1,0 +1,103 @@
+.app-shell {
+  width: min(100%, 80rem);
+  margin: 0 auto;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.main-nav button {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-color: transparent;
+  background: transparent;
+}
+
+.main-nav button[aria-current='page'] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.main-nav .help-button {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.main-nav .help-button:hover {
+  background: #874a32;
+}
+
+.screen {
+  padding: 2rem 0;
+}
+
+.screen-heading {
+  margin-bottom: 1.5rem;
+}
+
+.screen-heading h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.screen-heading p {
+  margin-top: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.welcome-panel {
+  max-width: 46rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.coming-soon {
+  max-width: 46rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.coming-soon h1 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.coming-soon p {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .main-nav {
+    justify-content: flex-start;
+  }
+}
