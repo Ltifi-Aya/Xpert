@@ -1,13 +1,5 @@
 import type { CompressionMode, CompressionProgress } from '../../../shared/types'
 
-/**
- * Everything the user reads about compression lives here, in one file, so the
- * wording can be reviewed and changed without touching any logic.
- *
- * `promise` is the single line shown on the mode card. `warning` is the cost,
- * stated before the user commits. `steps` is what "Show me how" reveals, so
- * the user can learn to do it without Xpert next time.
- */
 export interface ModeCopy {
   title: string
   promise: string
@@ -18,59 +10,87 @@ export interface ModeCopy {
   ignoredImagesLabel: string | null
 }
 
+export const COMPRESSION_PANEL_COPY = {
+  title: 'Alléger un PDF',
+  choose: 'Choisir un PDF',
+  opening: 'Ouverture…',
+  chooseFailed: 'Ce document n’a pas pu être lu.',
+  chooseDocument: 'Alléger ce document',
+  doItForMe: 'Fais-le pour moi',
+  compressionCancelled: 'La compression a été annulée. Aucun fichier n’a été modifié.',
+  guidanceCancelled: 'Aucune page n’a été ouverte et aucun document n’a quitté cet ordinateur.',
+  compressFailed: 'Ce document n’a pas pu être allégé.',
+  sizeNow: 'Taille actuelle',
+  modesIntroduction: 'Trois façons de réduire la taille, chacune avec ses conséquences.',
+  working: 'Traitement en cours…',
+  unavailable: 'Bientôt disponible',
+  showMeHow: 'Montre-moi comment',
+  hideSteps: 'Masquer les étapes',
+  guided:
+    'La page iLovePDF est ouverte dans votre navigateur. Xpert n’a rien envoyé : vous choisissez vous-même si vous souhaitez y déposer le document.',
+  sizeToBeat: 'Taille de départ',
+  compareSize: 'Après le téléchargement, comparez le fichier obtenu à cette taille.',
+  before: 'Avant',
+  after: 'Après',
+  attemptedResult: 'Résultat estimé',
+  saved: (size: string) =>
+    `Taille réduite de ${size}. Le nouveau PDF se trouve dans votre dossier Xpert.`,
+  showCompressed: 'Afficher le PDF allégé dans son dossier',
+  showCompressedFailed: 'Le PDF allégé n’a pas pu être affiché dans son dossier.'
+} as const
+
 export const COMPRESSION_COPY: Record<CompressionMode, ModeCopy> = {
   guidance: {
-    title: 'Use the iLovePDF website',
-    promise: 'The best results, but your document is uploaded to an online service.',
-    warning: 'Your document would leave this computer. Never do this with a client document.',
+    title: 'Utiliser le site iLovePDF',
+    promise: 'Le document est envoyé à un service en ligne.',
+    warning:
+      'Le document quittera cet ordinateur. N’utilisez pas ce mode avec un document confidentiel ou client.',
     steps: [
-      'Xpert shows you the size of your document, then opens ilovepdf.com in your browser.',
-      'On the website, drag your document onto the page, or click "Select PDF file" and pick it.',
-      'Choose a compression level, then click "Compress PDF".',
-      'The website prepares the file, then offers a "Download compressed PDF" button.',
-      'The downloaded file is in your Downloads folder. Compare its size with the one Xpert showed you.',
-      'Remember: the document has been sent to a company in Spain. Only do this when the document is not confidential.'
+      'Xpert affiche la taille de votre document puis ouvre ilovepdf.com dans votre navigateur.',
+      'Sur le site, déposez le document ou sélectionnez « Choisir un fichier PDF ».',
+      'Choisissez un niveau de compression puis lancez la compression.',
+      'Téléchargez le fichier compressé proposé par le site.',
+      'Le fichier téléchargé se trouve généralement dans le dossier Téléchargements. Comparez sa taille avec celle affichée par Xpert.',
+      'Le document a été transmis à une entreprise en Espagne. N’utilisez ce service que si le document n’est pas confidentiel.'
     ],
     progress: () => '',
     complete: null,
     ignoredImagesLabel: null
   },
   maximum: {
-    title: 'Maximum compression',
-    promise: 'Turns every page into a picture. Very small files, ideal for scans.',
-    warning:
-      'The text becomes part of the picture: it can no longer be selected, copied or searched.',
+    title: 'Compression maximale',
+    promise: 'Transforme chaque page en image. Convient aux documents numérisés.',
+    warning: 'Le texte devient une image : il ne pourra plus être sélectionné, copié ni recherché.',
     steps: [
-      'Xpert draws each page of your document, exactly as you see it on screen.',
-      'Each page is then saved as a compressed picture, which takes far less space than the original page.',
-      'All those pictures are assembled back into a new PDF, in the same order.',
-      'Your original document is untouched. The new one is in your Xpert folder.',
-      'Because the pages are now pictures, the text inside them cannot be selected any more. That is why this mode suits documents that were scanned, where the text was never selectable to begin with.'
+      'Xpert transforme chaque page de votre document en image.',
+      'Chaque image est compressée puis assemblée dans un nouveau PDF, dans le même ordre.',
+      'Le document d’origine n’est pas modifié. Le nouveau fichier est enregistré dans votre dossier Xpert.',
+      'Comme les pages sont des images, le texte ne peut plus être sélectionné. Ce mode convient notamment aux documents déjà numérisés.'
     ],
     progress: (progress) =>
       progress.kind === 'page'
-        ? `Rendering page ${progress.pageNumber} of ${progress.pageCount}…`
-        : `Compressing image ${progress.imageNumber} of ${progress.imageCount}…`,
-    complete: 'Maximum compression is complete.',
+        ? `Mise en image de la page ${progress.pageNumber} sur ${progress.pageCount}…`
+        : `Compression de l’image ${progress.imageNumber} sur ${progress.imageCount}…`,
+    complete: 'La compression maximale est terminée.',
     ignoredImagesLabel: null
   },
   standard: {
-    title: 'Standard compression',
-    promise: 'Shrinks the images inside the document. The text stays selectable.',
+    title: 'Compression standard',
+    promise: 'Réduit la taille des images du document. Le texte reste sélectionnable.',
     warning: null,
     steps: [
-      'Xpert looks inside your document for the pictures it contains, which is where almost all the weight is.',
-      'Each picture is saved again at a lower quality, small enough to save space but still clear on screen.',
-      'The text is not touched at all: it stays selectable, searchable and copyable.',
-      'A picture stored in a format Xpert cannot read is left exactly as it was, so nothing breaks.',
-      'Your original document is untouched. The new one is in your Xpert folder.'
+      'Xpert repère les images contenues dans le document.',
+      'Les images JPEG prises en charge sont recompressées avec une qualité réduite.',
+      'Le texte n’est pas modifié : il reste sélectionnable, consultable et copiable.',
+      'Les images dans un format non pris en charge restent inchangées.',
+      'Le document d’origine n’est pas modifié. Le nouveau fichier est enregistré dans votre dossier Xpert.'
     ],
     progress: (progress) =>
       progress.kind === 'image'
-        ? `Compressing image ${progress.imageNumber} of ${progress.imageCount}…`
-        : `Rendering page ${progress.pageNumber} of ${progress.pageCount}…`,
-    complete: 'Standard compression is complete.',
-    ignoredImagesLabel: 'Images left unchanged'
+        ? `Compression de l’image ${progress.imageNumber} sur ${progress.imageCount}…`
+        : `Mise en image de la page ${progress.pageNumber} sur ${progress.pageCount}…`,
+    complete: 'La compression standard est terminée.',
+    ignoredImagesLabel: 'Images laissées inchangées'
   }
 }
 
@@ -79,9 +99,9 @@ export const COMPRESSION_NO_GAIN_COPY: Record<
   (ignoredImageCount: number) => string
 > = {
   maximum: () =>
-    'This document is already more compact than its pages rendered as pictures. Maximum mode works best on scans.',
+    'Le document est déjà plus compact que ses pages converties en images. Le mode maximal convient surtout aux documents numérisés.',
   standard: (ignoredImageCount) =>
     ignoredImageCount === 0
-      ? 'Standard did not make the PDF smaller. It can only recompress supported JPEG images, which may be absent or already compact.'
-      : `Standard did not make the PDF smaller. It only recompresses supported JPEG images; ${ignoredImageCount} other image${ignoredImageCount === 1 ? '' : 's'} were left unchanged.`
+      ? 'La compression standard n’a pas réduit la taille du PDF. Elle ne recomprime que les images JPEG prises en charge, qui peuvent être absentes ou déjà compactes.'
+      : `La compression standard n’a pas réduit la taille du PDF. Elle ne recomprime que les images JPEG prises en charge ; ${ignoredImageCount} autre${ignoredImageCount === 1 ? '' : 's'} image${ignoredImageCount === 1 ? ' a été laissée' : 's ont été laissées'} inchangée${ignoredImageCount === 1 ? '' : 's'}.`
 }

@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { COMPRESSION_COPY, COMPRESSION_NO_GAIN_COPY } from '../copy/compression'
+import {
+  COMPRESSION_COPY,
+  COMPRESSION_NO_GAIN_COPY,
+  COMPRESSION_PANEL_COPY as panelCopy
+} from '../copy/compression'
 import { formatSize } from '../../../shared/format'
 import {
   COMPRESSION_MODES,
@@ -56,7 +60,7 @@ function CompressPanel(): React.JSX.Element {
       setStatus(source === null ? { kind: 'idle' } : { kind: 'ready', source })
     } catch (error) {
       console.error(error)
-      setStatus({ kind: 'failed', source: null, message: 'That document could not be read.' })
+      setStatus({ kind: 'failed', source: null, message: panelCopy.chooseFailed })
     }
   }
 
@@ -84,11 +88,7 @@ function CompressPanel(): React.JSX.Element {
         // Declining the warning is a normal answer, not a failure. The modes
         // stay on screen so the user can pick another one straight away.
         setStatus({ kind: 'choosing', source })
-        setNote(
-          mode === 'maximum'
-            ? 'Compression was cancelled. No file was changed.'
-            : 'Nothing was opened, and nothing left this computer.'
-        )
+        setNote(mode === 'maximum' ? panelCopy.compressionCancelled : panelCopy.guidanceCancelled)
         return
       }
 
@@ -115,7 +115,7 @@ function CompressPanel(): React.JSX.Element {
       setStatus({
         kind: 'failed',
         source,
-        message: readableError(error, 'This document could not be compressed.')
+        message: readableError(error, panelCopy.compressFailed)
       })
     } finally {
       unsubscribeProgress()
@@ -126,26 +126,32 @@ function CompressPanel(): React.JSX.Element {
 
   return (
     <section className="xpert-section">
-      <h2 className="xpert-section-title">Make a PDF smaller</h2>
+      <h2 className="xpert-section-title">{panelCopy.title}</h2>
 
-      <button className="xpert-button" onClick={handlePick} disabled={status.kind === 'picking'}>
-        {status.kind === 'picking' ? 'Opening…' : 'Choose a PDF to compress'}
+      <button
+        className="xpert-button"
+        type="button"
+        onClick={handlePick}
+        disabled={status.kind === 'picking'}
+      >
+        {status.kind === 'picking' ? panelCopy.opening : panelCopy.choose}
       </button>
 
       {source !== null && (
         <div className="xpert-card">
           <div className="xpert-card-name">{source.name}</div>
           <dl className="xpert-card-details">
-            <dt>Size now</dt>
+            <dt>{panelCopy.sizeNow}</dt>
             <dd>{formatSize(source.size)}</dd>
           </dl>
 
           {status.kind === 'ready' && (
             <button
               className="xpert-button"
+              type="button"
               onClick={() => setStatus({ kind: 'choosing', source })}
             >
-              Compress this document
+              {panelCopy.chooseDocument}
             </button>
           )}
         </div>
@@ -153,9 +159,7 @@ function CompressPanel(): React.JSX.Element {
 
       {(status.kind === 'choosing' || status.kind === 'running') && (
         <div className="xpert-modes">
-          <p className="xpert-explanation">
-            Three ways, from the safest to the most effective. Each one tells you what it costs.
-          </p>
+          <p className="xpert-explanation">{panelCopy.modesIntroduction}</p>
 
           {COMPRESSION_MODES.map((mode) => {
             const copy = COMPRESSION_COPY[mode]
@@ -166,26 +170,37 @@ function CompressPanel(): React.JSX.Element {
               <div className="xpert-mode" key={mode}>
                 <h3 className="xpert-mode-title">{copy.title}</h3>
                 <p className="xpert-mode-promise">{copy.promise}</p>
-                {copy.warning !== null && <p className="xpert-mode-warning">⚠ {copy.warning}</p>}
+                {copy.warning !== null && (
+                  <p className="xpert-mode-warning">
+                    <span aria-hidden="true">⚠ </span>
+                    {copy.warning}
+                  </p>
+                )}
 
                 <div className="xpert-button-row">
                   <button
                     className="xpert-button"
+                    type="button"
                     disabled={!available || status.kind === 'running'}
                     onClick={() => handleRun(status.source, mode)}
                   >
-                    {busy ? 'Working…' : available ? 'Do it for me' : 'Not available yet'}
+                    {busy
+                      ? panelCopy.working
+                      : available
+                        ? panelCopy.doItForMe
+                        : panelCopy.unavailable}
                   </button>
                   <button
                     className="xpert-button xpert-button-quiet"
+                    type="button"
                     onClick={() => setExplained(explained === mode ? null : mode)}
                   >
-                    {explained === mode ? 'Hide the steps' : 'Show me how'}
+                    {explained === mode ? panelCopy.hideSteps : panelCopy.showMeHow}
                   </button>
                 </div>
 
                 {busy && status.progress !== undefined && (
-                  <p className="xpert-note">
+                  <p className="xpert-note" role="status">
                     {copy.progress(status.progress)}
                   </p>
                 )}
@@ -205,17 +220,12 @@ function CompressPanel(): React.JSX.Element {
 
       {status.kind === 'guided' && (
         <div className="xpert-card">
-          <p className="xpert-explanation">
-            The iLovePDF page is now open in your browser. Xpert sent nothing: you decide there
-            whether to upload the document.
-          </p>
+          <p className="xpert-explanation">{panelCopy.guided}</p>
           <dl className="xpert-card-details">
-            <dt>Size to beat</dt>
+            <dt>{panelCopy.sizeToBeat}</dt>
             <dd>{formatSize(status.source.size)}</dd>
           </dl>
-          <p className="xpert-note">
-            When you download the compressed file, compare it with this number.
-          </p>
+          <p className="xpert-note">{panelCopy.compareSize}</p>
         </div>
       )}
 
@@ -223,9 +233,9 @@ function CompressPanel(): React.JSX.Element {
         <div className="xpert-card">
           <p className="xpert-explanation">{COMPRESSION_COPY[status.mode].complete}</p>
           <dl className="xpert-card-details">
-            <dt>Before</dt>
+            <dt>{panelCopy.before}</dt>
             <dd>{formatSize(status.source.size)}</dd>
-            <dt>After</dt>
+            <dt>{panelCopy.after}</dt>
             <dd>{formatSize(status.result.size)}</dd>
             {COMPRESSION_COPY[status.mode].ignoredImagesLabel !== null && (
               <>
@@ -235,24 +245,22 @@ function CompressPanel(): React.JSX.Element {
             )}
           </dl>
           <p className="xpert-note">
-            Saved {formatSize(status.source.size - status.result.size)}. The new PDF is in your
-            Xpert folder.
+            {panelCopy.saved(formatSize(status.source.size - status.result.size))}
           </p>
           <button
             className="xpert-button"
+            type="button"
             onClick={async () => {
               setNote(null)
               try {
                 await window.api.revealDocument(status.result.path)
               } catch (error) {
                 console.error(error)
-                setNote(
-                  readableError(error, 'The compressed PDF could not be shown in its folder.')
-                )
+                setNote(readableError(error, panelCopy.showCompressedFailed))
               }
             }}
           >
-            Show compressed PDF in folder
+            {panelCopy.showCompressed}
           </button>
         </div>
       )}
@@ -263,9 +271,9 @@ function CompressPanel(): React.JSX.Element {
             {COMPRESSION_NO_GAIN_COPY[status.mode](status.ignoredImageCount)}
           </p>
           <dl className="xpert-card-details">
-            <dt>Before</dt>
+            <dt>{panelCopy.before}</dt>
             <dd>{formatSize(status.source.size)}</dd>
-            <dt>Attempted result</dt>
+            <dt>{panelCopy.attemptedResult}</dt>
             <dd>{formatSize(status.attemptedSize)}</dd>
             {COMPRESSION_COPY[status.mode].ignoredImagesLabel !== null && (
               <>

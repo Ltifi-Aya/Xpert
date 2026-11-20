@@ -47,6 +47,110 @@
   padding: 2rem 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.documents-page {
+  width: 100%;
+}
+
+.document-workspace {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.75fr) minmax(0, 1.7fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.tool-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tool-list-button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.35rem;
+  min-height: 5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.tool-list-button[aria-pressed='true'] {
+  border-color: var(--color-documents);
+  background: #e4ece5;
+}
+
+.tool-list-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tool-list-description {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.tool-panels {
+  min-width: 0;
+}
+
+.tool-panel {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.tool-panel > .xpert-section {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.tool-panel .xpert-section-title {
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.tool-panel .xpert-card {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.tool-panel .xpert-mode {
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.tool-panel .xpert-button-row {
+  flex-wrap: wrap;
+}
+
+.merge-progress {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.merge-progress progress {
+  width: 100%;
+  min-height: 1rem;
+  accent-color: var(--color-documents);
+}
+
 .screen-heading {
   margin-bottom: 1.5rem;
 }
@@ -213,6 +317,14 @@
 
   .space-grid {
     grid-template-columns: 1fr;
+  }
+
+  .document-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-list {
+    grid-template-columns: 1fr 1fr;
   }
 
   .daily-tip {

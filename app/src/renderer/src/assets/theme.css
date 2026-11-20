@@ -18,11 +18,12 @@
   font-family: 'Plus Jakarta Sans';
   src: url('./PlusJakartaSans-Bold.ttf') format('truetype');
   font-style: normal;
-  font-weight: 700 800;
+  font-weight: 700;
   font-display: swap;
 }
 
 body {
+  margin: 0;
   color: var(--color-text);
   background: var(--color-background);
   font-size: 1rem;
