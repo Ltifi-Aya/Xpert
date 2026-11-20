@@ -21,7 +21,9 @@ async function compressStandardDocumentWithProgress(
     sourceBytes = await readFile(filePath)
   } catch (error) {
     const detail = error instanceof Error ? ': ' + error.message : ''
-    throw new Error('The file ' + source.name + ' could not be read' + detail + '.')
+    throw new Error('The file ' + source.name + ' could not be read' + detail + '.', {
+      cause: error
+    })
   }
 
   let result: PdfImagesCompressionResult
@@ -43,9 +45,9 @@ async function compressStandardDocumentWithProgress(
     }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(
-      'The file ' + source.name + ' could not be compressed: ' + detail
-    )
+    throw new Error('The file ' + source.name + ' could not be compressed: ' + detail, {
+      cause: error
+    })
   }
 
   if (result.pdfBytes.byteLength >= source.size) {
