@@ -72,6 +72,106 @@
   background: var(--color-surface);
 }
 
+.home-page {
+  display: grid;
+  gap: 2rem;
+}
+
+.home-heading {
+  margin-bottom: 0;
+}
+
+.space-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.space-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.6rem;
+  min-height: 9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--space-color, var(--color-border));
+  border-radius: 1rem;
+  background: var(--color-surface);
+  text-align: left;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.space-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgb(46 42 38 / 8%);
+}
+
+.space-card[data-space='documents'] {
+  --space-color: var(--color-documents);
+}
+
+.space-card[data-space='meetings'] {
+  --space-color: var(--color-meetings);
+}
+
+.space-card[data-space='computer'] {
+  --space-color: var(--color-computer);
+}
+
+.space-card[data-space='guides'] {
+  --space-color: var(--color-guides);
+}
+
+.space-card[data-space='assistant'] {
+  --space-color: var(--color-ai);
+}
+
+.space-card[data-space='security'] {
+  --space-color: var(--color-security);
+}
+
+.space-card-title {
+  color: var(--color-text);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.space-card-description {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.daily-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface-alt);
+}
+
+.daily-tip h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.daily-tip p {
+  margin-top: 0.35rem;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.daily-tip-next {
+  flex: 0 0 auto;
+  padding: 0.5rem 1rem;
+}
+
 .coming-soon {
   max-width: 46rem;
   padding: 2rem;
@@ -99,5 +199,34 @@
 
   .main-nav {
     justify-content: flex-start;
+  }
+
+  .space-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  #root {
+    padding: 1rem;
+  }
+
+  .space-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-tip {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-card {
+    transition: none;
+  }
+
+  .space-card:hover {
+    transform: none;
   }
 }

@@ -4,6 +4,7 @@ import CompressPanel from './components/CompressPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
 import TranslationPanel from './components/TranslationPanel'
 import Logo from './components/Logo'
+import HomePage from './components/HomePage'
 import { SHELL_COPY, SPACE_NAVIGATION, type SpaceId } from './copy/shell'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
@@ -96,14 +97,7 @@ function App(): React.JSX.Element {
       </header>
 
       <main className="screen">
-        {activeSpace === 'home' && (
-          <section className="welcome-panel">
-            <div className="screen-heading">
-              <h1>{SHELL_COPY.welcomeTitle}</h1>
-              <p>{SHELL_COPY.welcomeDescription}</p>
-            </div>
-          </section>
-        )}
+        {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
 
         {activeSpace === 'documents' && (
           <div className="xpert">

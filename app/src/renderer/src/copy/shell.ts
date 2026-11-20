@@ -8,6 +8,7 @@ export const SPACE_NAVIGATION = [
   { id: 'security', label: 'Sécurité' }
 ] as const
 
+export type WorkspaceId = Exclude<(typeof SPACE_NAVIGATION)[number]['id'], 'home'>
 export type SpaceId = (typeof SPACE_NAVIGATION)[number]['id'] | 'help'
 
 export const SHELL_COPY = {
