@@ -280,19 +280,46 @@
   max-width: 46rem;
   padding: 2rem;
   border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-space, var(--color-accent));
   border-radius: 1rem;
   background: var(--color-surface);
 }
 
 .coming-soon h1 {
   margin-bottom: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.coming-soon h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
 .coming-soon p {
   color: var(--color-text-secondary);
   font-size: 1rem;
+}
+
+.coming-soon[data-space='meetings'] {
+  --color-space: var(--color-meetings);
+}
+
+.coming-soon[data-space='computer'] {
+  --color-space: var(--color-computer);
+}
+
+.coming-soon[data-space='guides'] {
+  --color-space: var(--color-guides);
+}
+
+.coming-soon[data-space='assistant'] {
+  --color-space: var(--color-ai);
+}
+
+.coming-soon[data-space='security'] {
+  --color-space: var(--color-security);
 }
 
 @media (max-width: 900px) {

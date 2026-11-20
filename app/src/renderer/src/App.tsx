@@ -7,6 +7,7 @@ import WordToPdfPanel from './components/WordToPdfPanel'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 import { DOCUMENTS_COPY, DOCUMENT_TOOLS, type DocumentToolId } from './copy/documents'
+import { COMING_SOON_COPY } from './copy/coming-soon'
 import { SHELL_COPY, SPACE_NAVIGATION, type SpaceId } from './copy/shell'
 
 type MergeStatus =
@@ -248,12 +249,17 @@ function App(): React.JSX.Element {
         </div>
 
         {activeSpace !== 'home' && activeSpace !== 'documents' && (
-          <section className="coming-soon">
-            <h1>{SHELL_COPY.comingSoonTitle}</h1>
+          <section className="coming-soon" data-space={activeSpace}>
+            <h1>{COMING_SOON_COPY.pageTitle}</h1>
+            <h2>
+              {activeSpace === 'help'
+                ? COMING_SOON_COPY.help.title
+                : COMING_SOON_COPY.spaces[activeSpace].title}
+            </h2>
             <p>
               {activeSpace === 'help'
-                ? SHELL_COPY.helpDescription
-                : SHELL_COPY.comingSoonDescription}
+                ? COMING_SOON_COPY.help.description
+                : COMING_SOON_COPY.spaces[activeSpace].description}
             </p>
           </section>
         )}

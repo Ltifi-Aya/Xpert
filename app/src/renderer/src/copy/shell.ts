@@ -13,12 +13,5 @@ export type SpaceId = (typeof SPACE_NAVIGATION)[number]['id'] | 'help'
 
 export const SHELL_COPY = {
   navigationLabel: 'Espaces de Xpert',
-  helpButton: 'Aide-moi',
-  welcomeTitle: 'Bienvenue dans Xpert',
-  welcomeDescription: 'Choisissez un espace pour commencer.',
-  comingSoonTitle: 'Bientôt disponible',
-  comingSoonDescription: 'Cet espace est en préparation.',
-  documentsTitle: 'Vos documents',
-  documentsDescription: 'Choisissez un outil pour travailler sur vos documents.',
-  helpDescription: 'L’aide personnalisée de Xpert sera bientôt disponible.'
+  helpButton: 'Aide-moi'
 } as const
