@@ -1,0 +1,160 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./PlusJakartaSans-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./PlusJakartaSans-SemiBold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./PlusJakartaSans-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+}
+
+body {
+  color: var(--color-text);
+  background: var(--color-background);
+  font-size: 1rem;
+}
+
+#root {
+  display: block;
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.brand-mark {
+  width: 2rem;
+  height: 2rem;
+}
+
+.xpert-heading {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.xpert-subtitle {
+  margin: 0;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.xpert {
+  max-width: 76rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+.xpert-title {
+  font-size: 2rem;
+}
+
+.xpert-subtitle,
+.xpert-note,
+.xpert-explanation,
+.xpert-card-details,
+.xpert-file-list,
+.xpert-mode-promise,
+.xpert-mode-warning,
+.xpert-steps {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.xpert-section,
+.xpert-card,
+.xpert-mode {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.xpert-section {
+  border-top-style: solid;
+}
+
+.xpert-card,
+.xpert-mode {
+  border-radius: 1rem;
+}
+
+.xpert-button {
+  min-height: 44px;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.75rem;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.xpert-button:hover:not(:disabled) {
+  background: #874a32;
+}
+
+.xpert-button-quiet {
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.xpert-button-quiet:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.xpert-error,
+.xpert-mode-warning {
+  color: var(--color-error);
+}
+
+.versions {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.versions li {
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

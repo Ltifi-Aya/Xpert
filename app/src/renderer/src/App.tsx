@@ -3,6 +3,7 @@ import Versions from './components/Versions'
 import CompressPanel from './components/CompressPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
 import TranslationPanel from './components/TranslationPanel'
+import Logo from './components/Logo'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 
@@ -73,8 +74,10 @@ function App(): React.JSX.Element {
 
   return (
     <div className="xpert">
-      <h1 className="xpert-title">Xpert</h1>
-      <p className="xpert-subtitle">Work on your documents without leaving this computer.</p>
+      <header className="xpert-heading">
+        <Logo />
+        <p className="xpert-subtitle">Work on your documents without leaving this computer.</p>
+      </header>
 
       <section className="xpert-section">
         <h2 className="xpert-section-title">Look at a document</h2>
