@@ -52,7 +52,12 @@ function TranslationPanel(): React.JSX.Element {
       <p className="xpert-explanation">{copy.explanation}</p>
 
       <div className="xpert-button-row">
-        <button className="xpert-button" onClick={() => void handleDoItForMe()} disabled={isBusy}>
+        <button
+          className="xpert-button"
+          type="button"
+          onClick={() => void handleDoItForMe()}
+          disabled={isBusy}
+        >
           {operation.kind === 'picking'
             ? copy.picking
             : operation.kind === 'guiding'
@@ -61,11 +66,24 @@ function TranslationPanel(): React.JSX.Element {
         </button>
         <button
           className="xpert-button xpert-button-quiet"
+          type="button"
           onClick={() => setShowSteps((shown) => !shown)}
         >
           {showSteps ? copy.hideSteps : copy.showMeHow}
         </button>
       </div>
+
+      {operation.kind === 'picking' && (
+        <p className="xpert-note" role="status">
+          {copy.picking}
+        </p>
+      )}
+
+      {operation.kind === 'guiding' && (
+        <p className="xpert-note" role="status">
+          {copy.opening}
+        </p>
+      )}
 
       {showSteps && (
         <div className="xpert-card">

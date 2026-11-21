@@ -1,22 +1,14 @@
 import { useState } from 'react'
-import Versions from './components/Versions'
 import CompressPanel from './components/CompressPanel'
-import WordToPdfPanel from './components/WordToPdfPanel'
+import HomePage from './components/HomePage'
+import Logo from './components/Logo'
 import TranslationPanel from './components/TranslationPanel'
+import WordToPdfPanel from './components/WordToPdfPanel'
 import { formatSize } from '../../shared/format'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
-
-/**
- * What a screen is currently showing. Modelling it as one value instead of
- * several booleans makes the impossible states impossible: a screen cannot be
- * showing a result and an error at the same time.
- */
-type ChooseStatus =
-  | { kind: 'idle' }
-  | { kind: 'working' }
-  | { kind: 'cancelled' }
-  | { kind: 'chosen'; document: ChosenDocument }
-  | { kind: 'failed'; message: string }
+import { DOCUMENTS_COPY, DOCUMENT_TOOLS, type DocumentToolId } from './copy/documents'
+import { COMING_SOON_COPY } from './copy/coming-soon'
+import { SHELL_COPY, SPACE_NAVIGATION, type SpaceId } from './copy/shell'
 
 type MergeStatus =
   | { kind: 'idle' }
@@ -26,45 +18,57 @@ type MergeStatus =
   | { kind: 'done'; result: MergedDocument }
   | { kind: 'failed'; message: string }
 
-/** Turns an unknown thrown value into something a human can act on. */
 function readableError(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback
 }
 
 function App(): React.JSX.Element {
-  const [choose, setChoose] = useState<ChooseStatus>({ kind: 'idle' })
   const [merge, setMerge] = useState<MergeStatus>({ kind: 'idle' })
-
-  const handleChoose = async (): Promise<void> => {
-    setChoose({ kind: 'working' })
-    try {
-      const document = await window.api.chooseDocument()
-      setChoose(document === null ? { kind: 'cancelled' } : { kind: 'chosen', document })
-    } catch (error) {
-      console.error(error)
-      setChoose({ kind: 'failed', message: 'This document could not be read.' })
-    }
-  }
+  const [activeSpace, setActiveSpace] = useState<SpaceId>('home')
+  const [activeTool, setActiveTool] = useState<DocumentToolId>('compress')
+  const [showMergeSteps, setShowMergeSteps] = useState(false)
+  const [outputError, setOutputError] = useState<string | null>(null)
 
   const handlePickPdfs = async (): Promise<void> => {
+    setOutputError(null)
     setMerge({ kind: 'picking' })
     try {
       const files = await window.api.choosePdfDocuments()
       setMerge(files.length === 0 ? { kind: 'idle' } : { kind: 'ready', files })
     } catch (error) {
       console.error(error)
-      setMerge({ kind: 'failed', message: readableError(error, 'Those files could not be read.') })
+      setMerge({
+        kind: 'failed',
+        message: readableError(error, DOCUMENTS_COPY.merge.chooseFailed)
+      })
     }
   }
 
   const handleMerge = async (files: ChosenDocument[]): Promise<void> => {
+    setOutputError(null)
     setMerge({ kind: 'merging', files })
     try {
       const result = await window.api.mergePdfDocuments(files.map((file) => file.path))
       setMerge({ kind: 'done', result })
     } catch (error) {
       console.error(error)
-      setMerge({ kind: 'failed', message: readableError(error, 'The files could not be merged.') })
+      setMerge({ kind: 'failed', message: readableError(error, DOCUMENTS_COPY.merge.mergeFailed) })
+    }
+  }
+
+  const showMergedFile = async (action: 'open' | 'reveal', path: string): Promise<void> => {
+    setOutputError(null)
+    try {
+      if (action === 'open') {
+        await window.api.openDocument(path)
+      } else {
+        await window.api.revealDocument(path)
+      }
+    } catch (error) {
+      console.error(error)
+      setOutputError(
+        action === 'open' ? DOCUMENTS_COPY.merge.openFailed : DOCUMENTS_COPY.merge.revealFailed
+      )
     }
   }
 
@@ -72,128 +76,194 @@ function App(): React.JSX.Element {
   const canMerge = mergeFiles.length >= MERGE_LIMITS.minFiles
 
   return (
-    <div className="xpert">
-      <h1 className="xpert-title">Xpert</h1>
-      <p className="xpert-subtitle">Work on your documents without leaving this computer.</p>
-
-      <section className="xpert-section">
-        <h2 className="xpert-section-title">Look at a document</h2>
-
-        <button
-          className="xpert-button"
-          onClick={handleChoose}
-          disabled={choose.kind === 'working'}
-        >
-          {choose.kind === 'working' ? 'Opening…' : 'Choose a document'}
-        </button>
-
-        {choose.kind === 'chosen' && (
-          <div className="xpert-card">
-            <div className="xpert-card-name">{choose.document.name}</div>
-            <dl className="xpert-card-details">
-              <dt>Size</dt>
-              <dd>{formatSize(choose.document.size)}</dd>
-              <dt>Location</dt>
-              <dd className="xpert-card-path">{choose.document.path}</dd>
-            </dl>
-            <p className="xpert-explanation">
-              This document stays on your computer. Nothing has been sent anywhere.
-            </p>
-          </div>
-        )}
-
-        {choose.kind === 'cancelled' && (
-          <p className="xpert-note">No document chosen. Nothing happened.</p>
-        )}
-
-        {choose.kind === 'failed' && <p className="xpert-error">{choose.message}</p>}
-      </section>
-
-      <section className="xpert-section">
-        <h2 className="xpert-section-title">Merge several PDF files into one</h2>
-
-        <button
-          className="xpert-button"
-          onClick={handlePickPdfs}
-          disabled={merge.kind === 'picking' || merge.kind === 'merging'}
-        >
-          {merge.kind === 'picking' ? 'Opening…' : 'Choose PDF files'}
-        </button>
-
-        {mergeFiles.length > 0 && (
-          <div className="xpert-card">
-            <ol className="xpert-file-list">
-              {mergeFiles.map((file) => (
-                <li key={file.path}>
-                  <span className="xpert-file-name">{file.name}</span>
-                  <span className="xpert-file-size">{formatSize(file.size)}</span>
-                </li>
-              ))}
-            </ol>
-
-            <p className="xpert-explanation">
-              They will be merged in this order, into a new file. The originals are not changed.
-            </p>
-
-            {!canMerge && (
-              <p className="xpert-note">
-                Choose at least {MERGE_LIMITS.minFiles} files to merge them.
-              </p>
-            )}
-
+    <div className="app-shell">
+      <header className="app-header">
+        <Logo />
+        <nav className="main-nav" aria-label={SHELL_COPY.navigationLabel}>
+          {SPACE_NAVIGATION.map((space) => (
             <button
-              className="xpert-button"
-              onClick={() => handleMerge(mergeFiles)}
-              disabled={!canMerge || merge.kind === 'merging'}
+              key={space.id}
+              type="button"
+              aria-current={activeSpace === space.id ? 'page' : undefined}
+              onClick={() => setActiveSpace(space.id)}
             >
-              {merge.kind === 'merging' ? 'Merging…' : 'Do it for me'}
+              {space.label}
             </button>
-          </div>
-        )}
+          ))}
+          <button className="help-button" type="button" onClick={() => setActiveSpace('help')}>
+            {SHELL_COPY.helpButton}
+          </button>
+        </nav>
+      </header>
 
-        {merge.kind === 'done' && (
-          <div className="xpert-card">
-            <div className="xpert-card-name">{merge.result.name}</div>
-            <dl className="xpert-card-details">
-              <dt>Pages</dt>
-              <dd>{merge.result.pageCount}</dd>
-              <dt>Size</dt>
-              <dd>{formatSize(merge.result.size)}</dd>
-            </dl>
+      <main className="screen">
+        {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
 
-            <p className="xpert-explanation">
-              Xpert merged {merge.result.sourceCount} files into one document of{' '}
-              {merge.result.pageCount} pages, and saved it in your Xpert folder. Nothing left this
-              computer.
-            </p>
+        <div hidden={activeSpace !== 'documents'}>
+          <section className="documents-page">
+            <header className="screen-heading">
+              <h1>{DOCUMENTS_COPY.pageTitle}</h1>
+              <p>{DOCUMENTS_COPY.pageDescription}</p>
+            </header>
 
-            <div className="xpert-button-row">
-              <button
-                className="xpert-button"
-                onClick={() => window.api.openDocument(merge.result.path)}
-              >
-                Open the document
-              </button>
-              <button
-                className="xpert-button xpert-button-quiet"
-                onClick={() => window.api.revealDocument(merge.result.path)}
-              >
-                Show me where it is
-              </button>
+            <div className="document-workspace">
+              <nav className="tool-list" aria-label={DOCUMENTS_COPY.toolsLabel}>
+                {DOCUMENT_TOOLS.map((tool) => (
+                  <button
+                    className="tool-list-button"
+                    key={tool.id}
+                    type="button"
+                    aria-pressed={activeTool === tool.id}
+                    onClick={() => setActiveTool(tool.id)}
+                  >
+                    <span className="tool-list-title">{tool.title}</span>
+                    <span className="tool-list-description">{tool.description}</span>
+                  </button>
+                ))}
+              </nav>
+
+              <div className="tool-panels">
+                <section className="tool-panel" hidden={activeTool !== 'merge'}>
+                  <h2 className="xpert-section-title">{DOCUMENTS_COPY.merge.title}</h2>
+                  <button
+                    className="xpert-button"
+                    type="button"
+                    onClick={() => void handlePickPdfs()}
+                    disabled={merge.kind === 'picking' || merge.kind === 'merging'}
+                  >
+                    {merge.kind === 'picking'
+                      ? DOCUMENTS_COPY.merge.opening
+                      : DOCUMENTS_COPY.merge.chooseFiles}
+                  </button>
+
+                  <button
+                    className="xpert-button xpert-button-quiet"
+                    type="button"
+                    aria-expanded={showMergeSteps}
+                    onClick={() => setShowMergeSteps((shown) => !shown)}
+                  >
+                    {showMergeSteps
+                      ? DOCUMENTS_COPY.merge.hideSteps
+                      : DOCUMENTS_COPY.merge.showMeHow}
+                  </button>
+
+                  {showMergeSteps && (
+                    <ol className="xpert-steps">
+                      {DOCUMENTS_COPY.merge.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {mergeFiles.length > 0 && (
+                    <div className="xpert-card">
+                      <ol className="xpert-file-list" aria-label={DOCUMENTS_COPY.merge.filesLabel}>
+                        {mergeFiles.map((file) => (
+                          <li key={file.path}>
+                            <span className="xpert-file-name">{file.name}</span>
+                            <span className="xpert-file-size">{formatSize(file.size)}</span>
+                          </li>
+                        ))}
+                      </ol>
+
+                      <p className="xpert-explanation">{DOCUMENTS_COPY.merge.filesDescription}</p>
+
+                      {!canMerge && (
+                        <p className="xpert-note">
+                          {DOCUMENTS_COPY.merge.minFiles(MERGE_LIMITS.minFiles)}
+                        </p>
+                      )}
+
+                      {merge.kind === 'merging' && (
+                        <div className="merge-progress">
+                          <p role="status">{DOCUMENTS_COPY.merge.progress}</p>
+                          <progress aria-label={DOCUMENTS_COPY.merge.progress} />
+                        </div>
+                      )}
+
+                      <button
+                        className="xpert-button"
+                        type="button"
+                        onClick={() => void handleMerge(mergeFiles)}
+                        disabled={!canMerge || merge.kind === 'merging'}
+                      >
+                        {merge.kind === 'merging'
+                          ? DOCUMENTS_COPY.merge.merging
+                          : DOCUMENTS_COPY.merge.doItForMe}
+                      </button>
+                    </div>
+                  )}
+
+                  {merge.kind === 'done' && (
+                    <div className="xpert-card">
+                      <div className="xpert-card-name">{merge.result.name}</div>
+                      <dl className="xpert-card-details">
+                        <dt>{DOCUMENTS_COPY.merge.pageCount}</dt>
+                        <dd>{merge.result.pageCount}</dd>
+                        <dt>{DOCUMENTS_COPY.merge.size}</dt>
+                        <dd>{formatSize(merge.result.size)}</dd>
+                      </dl>
+                      <p className="xpert-explanation">
+                        {DOCUMENTS_COPY.merge.result(
+                          merge.result.sourceCount,
+                          merge.result.pageCount
+                        )}
+                      </p>
+                      <div className="xpert-button-row">
+                        <button
+                          className="xpert-button"
+                          type="button"
+                          onClick={() => void showMergedFile('open', merge.result.path)}
+                        >
+                          {DOCUMENTS_COPY.merge.openResult}
+                        </button>
+                        <button
+                          className="xpert-button xpert-button-quiet"
+                          type="button"
+                          onClick={() => void showMergedFile('reveal', merge.result.path)}
+                        >
+                          {DOCUMENTS_COPY.merge.showLocation}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {merge.kind === 'failed' && <p className="xpert-error">{merge.message}</p>}
+                  {outputError !== null && <p className="xpert-error">{outputError}</p>}
+                </section>
+
+                <div className="tool-panel" hidden={activeTool !== 'compress'}>
+                  <CompressPanel />
+                </div>
+
+                <div className="tool-panel" hidden={activeTool !== 'word'}>
+                  <WordToPdfPanel />
+                </div>
+
+                <div className="tool-panel" hidden={activeTool !== 'translate'}>
+                  <TranslationPanel />
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
+        </div>
+
+        {activeSpace !== 'home' && activeSpace !== 'documents' && (
+          <section className="coming-soon" data-space={activeSpace}>
+            <h1>{COMING_SOON_COPY.pageTitle}</h1>
+            <h2>
+              {activeSpace === 'help'
+                ? COMING_SOON_COPY.help.title
+                : COMING_SOON_COPY.spaces[activeSpace].title}
+            </h2>
+            <p>
+              {activeSpace === 'help'
+                ? COMING_SOON_COPY.help.description
+                : COMING_SOON_COPY.spaces[activeSpace].description}
+            </p>
+          </section>
         )}
-
-        {merge.kind === 'failed' && <p className="xpert-error">{merge.message}</p>}
-      </section>
-
-      <WordToPdfPanel />
-
-      <CompressPanel />
-
-      <TranslationPanel />
-
-      <Versions></Versions>
+      </main>
     </div>
   )
 }

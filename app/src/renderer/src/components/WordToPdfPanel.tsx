@@ -3,10 +3,7 @@ import { WORD_TO_PDF_COPY as copy } from '../copy/word-to-pdf'
 import type { ChosenDocument, WordConversionResult } from '../../../shared/types'
 
 type WordAvailability =
-  | { kind: 'checking' }
-  | { kind: 'installed' }
-  | { kind: 'missing' }
-  | { kind: 'failed' }
+  { kind: 'checking' } | { kind: 'installed' } | { kind: 'missing' } | { kind: 'failed' }
 
 type OperationStatus =
   | { kind: 'idle' }
@@ -95,15 +92,13 @@ function WordToPdfPanel(): React.JSX.Element {
   }
 
   const isBusy =
-    operation.kind === 'picking' ||
-    operation.kind === 'converting' ||
-    operation.kind === 'guiding'
+    operation.kind === 'picking' || operation.kind === 'converting' || operation.kind === 'guiding'
 
   return (
     <section className="xpert-section">
       <h2 className="xpert-section-title">{copy.title}</h2>
 
-      <button className="xpert-button" onClick={handlePick} disabled={isBusy}>
+      <button className="xpert-button" type="button" onClick={handlePick} disabled={isBusy}>
         {operation.kind === 'picking' ? copy.picking : copy.chooseDocument}
       </button>
 
@@ -128,6 +123,7 @@ function WordToPdfPanel(): React.JSX.Element {
           <div className="xpert-button-row">
             <button
               className="xpert-button"
+              type="button"
               onClick={() => void handleConvert()}
               disabled={isBusy || availability.kind !== 'installed'}
             >
@@ -135,12 +131,25 @@ function WordToPdfPanel(): React.JSX.Element {
             </button>
             <button
               className="xpert-button xpert-button-quiet"
+              type="button"
               onClick={() => void handleGuidance()}
               disabled={isBusy}
             >
               {operation.kind === 'guiding' ? copy.openingWebsite : copy.showMeHow}
             </button>
           </div>
+
+          {operation.kind === 'converting' && (
+            <p className="xpert-note" role="status">
+              {copy.converting}
+            </p>
+          )}
+
+          {operation.kind === 'guiding' && (
+            <p className="xpert-note" role="status">
+              {copy.openingWebsite}
+            </p>
+          )}
 
           {operation.kind === 'produced' && (
             <div className="xpert-card">
@@ -154,6 +163,7 @@ function WordToPdfPanel(): React.JSX.Element {
               </dl>
               <button
                 className="xpert-button"
+                type="button"
                 onClick={async () => {
                   setRevealFailed(false)
                   try {

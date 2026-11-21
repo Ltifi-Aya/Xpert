@@ -1,22 +1,22 @@
 export const TRANSLATION_COPY = {
-  title: 'Translate a document',
+  title: 'Traduire un document',
   explanation:
-    'Xpert can guide you to translate a document with DeepL. The document may leave your computer, but Xpert will never upload it.',
-  doItForMe: 'Do it for me',
-  showMeHow: 'Show me how',
-  hideSteps: 'Hide the steps',
-  picking: 'Choose a document…',
-  opening: 'Opening DeepL…',
-  chooseFailed: 'The document could not be opened.',
-  guidanceFailed: 'The DeepL page could not be opened.',
+    'Xpert vous guide pour traduire un document avec DeepL. Le document peut quitter cet ordinateur, mais Xpert ne l’envoie pas à votre place.',
+  doItForMe: 'Fais-le pour moi',
+  showMeHow: 'Montre-moi comment',
+  hideSteps: 'Masquer les étapes',
+  picking: 'Choix du document…',
+  opening: 'Ouverture de DeepL…',
+  chooseFailed: 'Le document n’a pas pu être ouvert.',
+  guidanceFailed: 'La page DeepL n’a pas pu être ouverte.',
   guided:
-    'The DeepL page is open in your browser. Xpert sent nothing; you decide there whether to upload the document.',
-  cancelled: 'Cancelled. Nothing was opened, and no document was sent.',
-  stepsTitle: 'To translate a document with DeepL:',
+    'La page DeepL est ouverte dans votre navigateur. Xpert n’a rien envoyé ; vous choisissez vous-même si vous souhaitez y déposer le document.',
+  cancelled: 'Opération annulée. Aucune page n’a été ouverte et aucun document n’a été envoyé.',
+  stepsTitle: 'Pour traduire un document avec DeepL :',
   steps: [
-    'After the warning, the DeepL document translation page opens in your browser.',
-    'Choose the document on the DeepL page and select the language you want.',
-    'Start the translation, then download the translated document.',
-    'The document is uploaded to DeepL, an online service operated by a company based in Germany. Never upload a confidential or client document.'
+    'Après l’avertissement, la page de traduction de documents DeepL s’ouvre dans votre navigateur.',
+    'Sur la page DeepL, choisissez le document et la langue souhaitée.',
+    'Lancez la traduction puis téléchargez le document traduit.',
+    'Le document est envoyé à DeepL, un service en ligne exploité par une entreprise située en Allemagne. N’y envoyez pas de document confidentiel ou client.'
   ]
 } as const
