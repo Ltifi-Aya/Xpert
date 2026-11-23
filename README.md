@@ -112,11 +112,13 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 
 | Feature | Status |
 |---|---|
-| Merge PDFs | ✅ Done |
-| Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Done |
-| Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Done |
-| Translation guidance (DeepL; user uploads manually after warning) | ✅ Done |
-| Windows installer and v0.1.0 release | ⏳ Planned |
+| Merge PDFs | ✅ Complete; processed locally |
+| Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Complete |
+| Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Complete on Windows |
+| Translation guidance (DeepL; user uploads manually after warning) | ✅ Complete |
+| CI (typecheck and lint on pull requests and pushes to `main`) | ✅ Active |
+| Windows x64 installer | ✅ Built: `app/dist/xpert-0.1.0-setup.exe` (unsigned) |
+| v0.1.0 release | ⏳ Candidate prepared; manual acceptance tests and publication remain |
 
 ## License
 
