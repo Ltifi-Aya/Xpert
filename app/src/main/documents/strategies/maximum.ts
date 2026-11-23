@@ -1,8 +1,13 @@
 import { basename, extname } from 'path'
-import { readFile } from 'fs/promises'
 import { BrowserWindow, dialog } from 'electron'
 import { PDFDocument } from 'pdf-lib'
-import { describe, markProduced, outputFolder, writeWithoutOverwrite } from '../files'
+import {
+  describe,
+  markProduced,
+  outputFolder,
+  readPdfDocument,
+  writeWithoutOverwrite
+} from '../files'
 import { openPdfPageRenderer } from '../page-renderer'
 import { formatSize } from '../../../shared/format'
 import type { ChosenDocument, CompressionOutcome, CompressionProgress } from '../../../shared/types'
@@ -72,23 +77,13 @@ async function compressMaximumDocumentWithConfirmation(
     return { kind: 'cancelled' }
   }
 
-  let sourceBytes: Uint8Array
-  try {
-    sourceBytes = await readFile(filePath)
-  } catch {
-    throw new Error('The file ' + source.name + ' could not be read.')
-  }
+  const { bytes: sourceBytes } = await readPdfDocument(filePath)
 
   let compressedBytes: Uint8Array
   try {
-    await PDFDocument.load(sourceBytes)
     compressedBytes = await renderMaximumPdf(sourceBytes, onProgress)
-  } catch {
-    throw new Error(
-      'The file ' +
-        source.name +
-        ' could not be compressed. It may be damaged or password-protected.'
-    )
+  } catch (error) {
+    throw new Error(`Le PDF « ${source.name} » n’a pas pu être allégé.`, { cause: error })
   }
 
   if (compressedBytes.byteLength >= source.size) {

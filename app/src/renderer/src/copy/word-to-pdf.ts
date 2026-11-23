@@ -19,7 +19,7 @@ export const WORD_TO_PDF_COPY = {
     'Word ouvre l’original en lecture seule. Xpert enregistre un nouveau PDF dans votre dossier Documents\\Xpert et ne remplace jamais un fichier existant.',
   conversionComplete: 'Le PDF est prêt. Le document Word d’origine n’a pas été modifié.',
   conversionFailed:
-    'Word n’a pas pu convertir ce document. Il est peut-être protégé par un mot de passe ou attend une confirmation. L’original n’a pas été modifié.',
+    'Word n’a pas pu convertir ce document. Vérifiez qu’il s’agit d’un fichier Word valide et qu’il n’est pas protégé par un mot de passe. L’original n’a pas été modifié.',
   guidanceComplete:
     'La page iLovePDF est ouverte dans votre navigateur. Xpert n’a rien envoyé ; vous choisissez vous-même si vous souhaitez y déposer le document.',
   guidanceFailed: 'La page iLovePDF n’a pas pu être ouverte.',
