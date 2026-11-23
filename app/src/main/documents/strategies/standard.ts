@@ -1,8 +1,5 @@
 import { basename, extname } from 'path'
-import type {
-  CompressionOutcome,
-  CompressionProgress
-} from '../../../shared/types'
+import type { CompressionOutcome, CompressionProgress } from '../../../shared/types'
 import {
   describe,
   markProduced,
