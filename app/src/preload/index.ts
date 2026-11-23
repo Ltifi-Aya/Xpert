@@ -42,8 +42,7 @@ const api = {
   chooseDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose'),
   choosePdfDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose-pdf'),
   choosePdfDocuments: (): Promise<ChosenDocument[]> => ipcRenderer.invoke('doc:choose-pdfs'),
-  chooseWordDocument: (): Promise<ChosenDocument | null> =>
-    ipcRenderer.invoke('doc:choose-word'),
+  chooseWordDocument: (): Promise<ChosenDocument | null> => ipcRenderer.invoke('doc:choose-word'),
   isWordInstalled: (): Promise<boolean> => ipcRenderer.invoke('doc:word-installed'),
   convertWordDocument: (filePath: string): Promise<WordConversionResult> =>
     ipcRenderer.invoke('doc:convert-word', filePath),

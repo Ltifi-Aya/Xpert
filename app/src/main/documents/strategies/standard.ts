@@ -1,10 +1,12 @@
 import { basename, extname } from 'path'
-import { readFile } from 'fs/promises'
-import type {
-  CompressionOutcome,
-  CompressionProgress
-} from '../../../shared/types'
-import { describe, markProduced, outputFolder, writeWithoutOverwrite } from '../files'
+import type { CompressionOutcome, CompressionProgress } from '../../../shared/types'
+import {
+  describe,
+  markProduced,
+  outputFolder,
+  readPdfDocument,
+  writeWithoutOverwrite
+} from '../files'
 import { openPdfPageRenderer } from '../page-renderer'
 import { recompressPdfImages, type PdfImagesCompressionResult } from '../pdf-images'
 
@@ -16,15 +18,7 @@ async function compressStandardDocumentWithProgress(
 ): Promise<CompressionOutcome> {
   const source = await describe(filePath)
 
-  let sourceBytes: Uint8Array
-  try {
-    sourceBytes = await readFile(filePath)
-  } catch (error) {
-    const detail = error instanceof Error ? ': ' + error.message : ''
-    throw new Error('The file ' + source.name + ' could not be read' + detail + '.', {
-      cause: error
-    })
-  }
+  const { bytes: sourceBytes } = await readPdfDocument(filePath)
 
   let result: PdfImagesCompressionResult
   try {
@@ -44,10 +38,7 @@ async function compressStandardDocumentWithProgress(
       renderer.close()
     }
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error('The file ' + source.name + ' could not be compressed: ' + detail, {
-      cause: error
-    })
+    throw new Error(`Le PDF « ${source.name} » n’a pas pu être allégé.`, { cause: error })
   }
 
   if (result.pdfBytes.byteLength >= source.size) {

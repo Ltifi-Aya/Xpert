@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { join, basename, extname } from 'path'
-import { stat, mkdir, access, writeFile } from 'fs/promises'
+import { readFile, stat, mkdir, access, writeFile } from 'fs/promises'
+import { PDFDocument } from 'pdf-lib'
 import type { ChosenDocument } from '../../shared/types'
 
 /**
@@ -24,6 +25,30 @@ export function wasProduced(filePath: string): boolean {
 export async function describe(filePath: string): Promise<ChosenDocument> {
   const stats = await stat(filePath)
   return { name: basename(filePath), path: filePath, size: stats.size }
+}
+
+export async function readPdfDocument(
+  filePath: string
+): Promise<{ bytes: Uint8Array; document: PDFDocument }> {
+  const name = basename(filePath)
+  let bytes: Uint8Array
+  try {
+    bytes = await readFile(filePath)
+  } catch (error) {
+    throw new Error(`Le fichier « ${name} » n’a pas pu être lu. Vérifiez qu’il est disponible.`, {
+      cause: error
+    })
+  }
+
+  try {
+    return { bytes, document: await PDFDocument.load(bytes) }
+  } catch (error) {
+    const message =
+      error instanceof Error && /encrypt|password/i.test(error.message)
+        ? `Le PDF « ${name} » est protégé par un mot de passe. Déverrouillez-le avant de réessayer.`
+        : `Le fichier « ${name} » n’est pas un PDF valide ou est endommagé.`
+    throw new Error(message, { cause: error })
+  }
 }
 
 export async function exists(filePath: string): Promise<boolean> {

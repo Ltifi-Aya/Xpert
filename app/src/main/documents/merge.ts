@@ -1,7 +1,7 @@
 import { basename, extname } from 'path'
-import { readFile, writeFile } from 'fs/promises'
+import { writeFile } from 'fs/promises'
 import { PDFDocument } from 'pdf-lib'
-import { describe, freePath, markProduced, outputFolder } from './files'
+import { describe, freePath, markProduced, outputFolder, readPdfDocument } from './files'
 import type { MergedDocument } from '../../shared/types'
 
 /**
@@ -15,17 +15,7 @@ export async function mergePdfDocuments(filePaths: string[]): Promise<MergedDocu
   const merged = await PDFDocument.create()
 
   for (const filePath of filePaths) {
-    let source: PDFDocument
-    try {
-      source = await PDFDocument.load(await readFile(filePath))
-    } catch {
-      // The most common cause by far is a password-protected document, and the
-      // user can act on that. A stack trace tells them nothing.
-      throw new Error(
-        'The file ' + basename(filePath) + ' could not be read. It may be password-protected.'
-      )
-    }
-
+    const { document: source } = await readPdfDocument(filePath)
     const pages = await merged.copyPages(source, source.getPageIndices())
     for (const page of pages) {
       merged.addPage(page)

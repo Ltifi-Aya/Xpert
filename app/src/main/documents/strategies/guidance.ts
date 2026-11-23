@@ -1,5 +1,5 @@
 import { BrowserWindow, dialog, shell } from 'electron'
-import { describe } from '../files'
+import { describe, readPdfDocument } from '../files'
 import { formatSize } from '../../../shared/format'
 import type { CompressionOutcome } from '../../../shared/types'
 
@@ -16,6 +16,7 @@ const ILOVEPDF_COMPRESS_URL = 'https://www.ilovepdf.com/compress_pdf'
  * cannot click past it by accident.
  */
 export async function guideToOnlineCompression(filePath: string): Promise<CompressionOutcome> {
+  await readPdfDocument(filePath)
   const source = await describe(filePath)
   const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
 

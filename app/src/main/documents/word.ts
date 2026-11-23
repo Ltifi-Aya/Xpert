@@ -7,10 +7,7 @@ import { promisify } from 'util'
 import { BrowserWindow, dialog, shell } from 'electron'
 import { describe, markProduced, outputFolder } from './files'
 import { formatSize } from '../../shared/format'
-import type {
-  WordConversionResult,
-  WordGuidanceOutcome
-} from '../../shared/types'
+import type { WordConversionResult, WordGuidanceOutcome } from '../../shared/types'
 
 const execFileAsync = promisify(execFile)
 const WORD_TIMEOUT_MS = 60_000
@@ -168,26 +165,29 @@ function runWordAutomation(sourcePath: string, targetPath: string): Promise<void
     let settled = false
     let timingOut = false
 
-    const timeout = setTimeout(() => {
-      timingOut = true
-      void (async () => {
-        let shutdownError: string | null = null
-        if (wordPid !== null) {
-          shutdownError = await stopWordProcess(wordPid)
-        }
-        if (!settled) {
-          child.kill()
-          settled = true
-          const suffix =
-            wordPid === null
-              ? ' Word may still be running; check it before retrying.'
-              : shutdownError
-                ? ' Word could not be stopped cleanly: ' + shutdownError
-                : ''
-          reject(new Error('Word did not finish within 60 seconds.' + suffix))
-        }
-      })()
-    }, WORD_TIMEOUT_MS - WORD_SHUTDOWN_GRACE_MS * 3 - 1_000)
+    const timeout = setTimeout(
+      () => {
+        timingOut = true
+        void (async () => {
+          let shutdownError: string | null = null
+          if (wordPid !== null) {
+            shutdownError = await stopWordProcess(wordPid)
+          }
+          if (!settled) {
+            child.kill()
+            settled = true
+            const suffix =
+              wordPid === null
+                ? ' Word may still be running; check it before retrying.'
+                : shutdownError
+                  ? ' Word could not be stopped cleanly: ' + shutdownError
+                  : ''
+            reject(new Error('Word did not finish within 60 seconds.' + suffix))
+          }
+        })()
+      },
+      WORD_TIMEOUT_MS - WORD_SHUTDOWN_GRACE_MS * 3 - 1_000
+    )
 
     child.stdout?.on('data', (chunk: Buffer) => {
       stdout += chunk.toString()

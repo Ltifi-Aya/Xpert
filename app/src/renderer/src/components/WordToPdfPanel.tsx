@@ -15,10 +15,6 @@ type OperationStatus =
   | { kind: 'cancelled' }
   | { kind: 'failed'; message: string }
 
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback
-}
-
 function WordToPdfPanel(): React.JSX.Element {
   const [availability, setAvailability] = useState<WordAvailability>({ kind: 'checking' })
   const [source, setSource] = useState<ChosenDocument | null>(null)
@@ -73,7 +69,7 @@ function WordToPdfPanel(): React.JSX.Element {
       setOperation({ kind: 'produced', conversion })
     } catch (error) {
       console.error(error)
-      setOperation({ kind: 'failed', message: readableError(error, copy.conversionFailed) })
+      setOperation({ kind: 'failed', message: copy.conversionFailed })
     }
   }
 

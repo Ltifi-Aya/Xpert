@@ -1,11 +1,6 @@
 import { ipcMain, shell } from 'electron'
 import { extname } from 'path'
-import {
-  chooseDocument,
-  choosePdfDocument,
-  choosePdfDocuments,
-  chooseWordDocument
-} from './choose'
+import { chooseDocument, choosePdfDocument, choosePdfDocuments, chooseWordDocument } from './choose'
 import { mergePdfDocuments } from './merge'
 import { compressDocument } from './compression'
 import { convertWordDocument, guideWordConversion, isWordInstalled } from './word'

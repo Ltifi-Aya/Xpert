@@ -83,7 +83,10 @@ async function extractJpxStream(pdfBytes: Uint8Array): Promise<Uint8Array> {
     const filter = object.dict.lookup(PDFName.of('Filter'))
     return filter instanceof PDFName && filter.asString() === '/JPXDecode'
   })
-  assert(stream !== undefined && stream[1] instanceof PDFRawStream, 'The fixture must contain JPX data.')
+  assert(
+    stream !== undefined && stream[1] instanceof PDFRawStream,
+    'The fixture must contain JPX data.'
+  )
   return stream[1].getContents().slice()
 }
 
@@ -95,9 +98,7 @@ async function runSmokeTest(): Promise<void> {
     console.log('Rendering source images.')
     const sourceJpegs: Uint8Array[] = []
     for (let pageNumber = 1; pageNumber <= renderer.pageCount; pageNumber++) {
-      sourceJpegs.push(
-        (await renderer.renderPage(pageNumber, 1, JPEG_QUALITY_SOURCE)).jpeg
-      )
+      sourceJpegs.push((await renderer.renderPage(pageNumber, 1, JPEG_QUALITY_SOURCE)).jpeg)
     }
 
     const sourcePdf = await createPdfWithImages(sourceJpegs)
@@ -105,7 +106,10 @@ async function runSmokeTest(): Promise<void> {
     await writeFile(sourcePath, sourcePdf)
     const originalBytes = await readFile(sourcePath)
     const sourceImages = await inspectPdfImages(sourcePdf)
-    assert(sourceImages.length === 3, 'The fixture must contain two JPEGs and one unsupported image.')
+    assert(
+      sourceImages.length === 3,
+      'The fixture must contain two JPEGs and one unsupported image.'
+    )
     assert(
       sourceImages.filter((image) => image.canvasCandidate).length === 2,
       'Both supported JPEG images must be found.'
@@ -123,7 +127,9 @@ async function runSmokeTest(): Promise<void> {
     assert(result.imageCount === 3, 'Progress must include all image XObjects.')
     assert(
       progress.length === 3 &&
-        progress.every((update, index) => update.imageNumber === index + 1 && update.imageCount === 3),
+        progress.every(
+          (update, index) => update.imageNumber === index + 1 && update.imageCount === 3
+        ),
       'Image progress must be reported in order.'
     )
     assert(
@@ -150,10 +156,8 @@ async function runSmokeTest(): Promise<void> {
       'The unsupported image must remain unchanged.'
     )
     assert(
-      Buffer.compare(
-        await extractJpxStream(sourcePdf),
-        await extractJpxStream(result.pdfBytes)
-      ) === 0,
+      Buffer.compare(await extractJpxStream(sourcePdf), await extractJpxStream(result.pdfBytes)) ===
+        0,
       'The unsupported image bytes must remain exactly unchanged.'
     )
 
@@ -170,7 +174,11 @@ async function runSmokeTest(): Promise<void> {
     const firstOutput = await writeWithoutOverwrite(outputFolder, 'compressed.pdf', result.pdfBytes)
     const reservedContents = new Uint8Array([7, 8, 9])
     await writeFile(join(outputFolder, 'compressed (2).pdf'), reservedContents)
-    const secondOutput = await writeWithoutOverwrite(outputFolder, 'compressed.pdf', result.pdfBytes)
+    const secondOutput = await writeWithoutOverwrite(
+      outputFolder,
+      'compressed.pdf',
+      result.pdfBytes
+    )
     assert(firstOutput !== secondOutput, 'Repeated output must use a distinct name.')
     const reservedAfter = await readFile(join(outputFolder, 'compressed (2).pdf'))
     assert(
