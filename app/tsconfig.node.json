@@ -2,6 +2,7 @@
   "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
   "include": [
     "electron.vite.config.*",
+    "electron.vite.computer-smoke.config.ts",
     "electron.vite.page-render-smoke.config.ts",
     "electron.vite.maximum-smoke.config.ts",
     "electron.vite.standard-image-smoke.config.ts",
@@ -10,6 +11,7 @@
     "src/preload/**/*",
     "src/shared/**/*",
     "tests/page-render-smoke/**/*.ts",
+    "tests/computer-smoke/**/*.ts",
     "tests/maximum-compression-smoke/**/*.ts",
     "tests/standard-inventory-smoke/**/*.ts",
     "tests/standard-image-smoke/**/*.ts"

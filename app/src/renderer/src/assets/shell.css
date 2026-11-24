@@ -322,6 +322,201 @@
   --color-space: var(--color-security);
 }
 
+.computer-page {
+  width: 100%;
+}
+
+.computer-refresh-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.5rem 0 1rem;
+}
+
+.computer-section {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.computer-section > h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.computer-section-description {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.accent-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.accent-card,
+.computer-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-alt);
+}
+
+.accent-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.accent-character {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.accent-code,
+.computer-card kbd {
+  color: var(--color-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+.accent-card .xpert-button-row,
+.shortcut-card .xpert-button-row {
+  width: 100%;
+}
+
+.accent-card .xpert-button-row .xpert-button,
+.shortcut-card .xpert-button-row .xpert-button {
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.95rem;
+}
+
+.computer-guide {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.computer-keyboard-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.computer-keyboard-list li {
+  padding-left: 0.2rem;
+}
+
+.computer-section > .xpert-button-row {
+  margin-top: 1rem;
+}
+
+.computer-section .xpert-button-row .xpert-button {
+  flex: 1;
+}
+
+.computer-section .xpert-steps {
+  color: var(--color-text-secondary);
+}
+
+.computer-disk-grid,
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.computer-disk-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.computer-disk-heading h3,
+.shortcut-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.computer-disk-ok,
+.computer-disk-warning {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.computer-disk-ok,
+.xpert-feedback {
+  color: #26734d;
+}
+
+.computer-disk-warning {
+  color: #a55300;
+}
+
+.computer-progress {
+  width: 100%;
+  height: 1rem;
+  margin-top: 1rem;
+  accent-color: #42865f;
+}
+
+.computer-progress-warning {
+  accent-color: #c17620;
+}
+
+.computer-disk-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.shortcut-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.computer-card kbd {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.shortcut-card > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.xpert-feedback {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.accent-card .xpert-error,
+.computer-section .xpert-error {
+  color: #a43131;
+}
+
 @media (max-width: 900px) {
   .app-header {
     align-items: flex-start;
@@ -334,6 +529,10 @@
 
   .space-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accent-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -357,6 +556,16 @@
   .daily-tip {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .accent-grid,
+  .computer-disk-grid,
+  .shortcut-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .computer-section {
+    padding: 1rem;
   }
 }
 

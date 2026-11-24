@@ -20,6 +20,7 @@
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "test:page-render": "npm run typecheck && electron-vite build --config electron.vite.page-render-smoke.config.ts --outDir out/page-render-smoke && electron tests/page-render-smoke",
+    "test:computer": "npm run typecheck && electron-vite build --config electron.vite.computer-smoke.config.ts --outDir out/computer-smoke && electron tests/computer-smoke",
     "test:maximum-compression": "npm run typecheck && electron-vite build --config electron.vite.maximum-smoke.config.ts --outDir out/maximum-smoke && electron tests/maximum-compression-smoke",
     "test:standard-inventory": "npm run typecheck && electron-vite build --config electron.vite.standard-inventory-smoke.config.ts --outDir out/standard-inventory-smoke && electron tests/standard-inventory-smoke",
     "test:standard-image": "npm run typecheck && electron-vite build --config electron.vite.standard-image-smoke.config.ts --outDir out/standard-image-smoke && electron tests/standard-image-smoke"
