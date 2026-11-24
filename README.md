@@ -37,7 +37,7 @@ When Xpert can't handle something (file too large, unsupported format), it point
 | Component | Technologies | Role |
 |---|---|---|
 | Desktop app | Electron, React, TypeScript | User interface, local document processing, device detection and settings, screen sharing |
-| Cloud backend | Python (FastAPI), PostgreSQL | Accounts, remote-assistance matchmaking, updates, online document option |
+| Cloud backend | Python 3.12 (FastAPI); PostgreSQL planned | Local health and session-code foundation; accounts, persistence, remote assistance and online document option are not implemented |
 | Remote assistance | WebRTC, STUN/TURN server | Peer-to-peer screen sharing, NAT traversal, relay when needed |
 | Infrastructure | Docker, AWS, Terraform, GitHub Actions | Automated deployment, HTTPS, firewall, monitoring |
 
@@ -116,6 +116,7 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 | Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Complete |
 | Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Complete on Windows |
 | Translation guidance (DeepL; user uploads manually after warning) | ✅ Complete |
+| Backend foundation | ✅ Local FastAPI health and one-time session-code endpoints; no accounts, remote assistance, AI, or deployment |
 | CI (typecheck and lint on pull requests and pushes to `main`) | ✅ Active |
 | Windows x64 installer | ✅ Built: `app/dist/xpert-0.1.0-setup.exe` (unsigned) |
 | v0.1.0 release | ⏳ Candidate prepared; manual acceptance tests and publication remain |
