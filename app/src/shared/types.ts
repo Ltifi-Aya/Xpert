@@ -59,6 +59,54 @@ export type CompressionProgress =
   | { kind: 'page'; pageNumber: number; pageCount: number }
   | { kind: 'image'; imageNumber: number; imageCount: number }
 
+export const FRENCH_LAYOUT_TIP = '040c:0000040c'
+
+export const ACCENTED_CHARACTERS = [
+  { id: 'e-acute', character: 'É', altCode: '0201' },
+  { id: 'e-grave', character: 'È', altCode: '0200' },
+  { id: 'a-grave', character: 'À', altCode: '0192' },
+  { id: 'c-cedilla', character: 'Ç', altCode: '0199' },
+  { id: 'e-circumflex', character: 'Ê', altCode: '0202' },
+  { id: 'o-circumflex', character: 'Ô', altCode: '0212' },
+  { id: 'oe-ligature', character: 'Œ', altCode: '0140' },
+  { id: 'left-guillemet', character: '«', altCode: '0171' },
+  { id: 'right-guillemet', character: '»', altCode: '0187' },
+  { id: 'euro', character: '€', altCode: '0128' }
+] as const
+
+export type AccentCharacterId = (typeof ACCENTED_CHARACTERS)[number]['id']
+
+export const USEFUL_SHORTCUTS = [
+  { id: 'copy', keys: 'Ctrl + C' },
+  { id: 'paste', keys: 'Ctrl + V' },
+  { id: 'undo', keys: 'Ctrl + Z' },
+  { id: 'redo', keys: 'Ctrl + Y' },
+  { id: 'switch-window', keys: 'Alt + Tab' },
+  { id: 'screenshot', keys: 'Windows + Maj + S' },
+  { id: 'file-explorer', keys: 'Windows + E' },
+  { id: 'show-desktop', keys: 'Windows + D' }
+] as const
+
+export type UsefulShortcutId = (typeof USEFUL_SHORTCUTS)[number]['id']
+
+export interface ComputerKeyboardLayout {
+  languageTag: string
+  inputMethodTip: string
+}
+
+export interface ComputerDiskUsage {
+  drive: string
+  sizeBytes: number
+  freeBytes: number
+}
+
+export type ComputerErrorCode =
+  'unsupported' | 'timeout' | 'system' | 'invalid-data' | 'invalid-request'
+
+export type ComputerResult<T> = { ok: true; value: T } | { ok: false; error: ComputerErrorCode }
+
+export type AddFrenchKeyboardResult = ComputerResult<'added' | 'already-available' | 'cancelled'>
+
 /**
  * What came out of a compression attempt.
  *

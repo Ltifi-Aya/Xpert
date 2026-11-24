@@ -1,6 +1,6 @@
 import type { WorkspaceId } from './shell'
 
-export type PlannedSpaceId = Exclude<WorkspaceId, 'documents'>
+export type PlannedSpaceId = Exclude<WorkspaceId, 'documents' | 'computer'>
 
 export const COMING_SOON_COPY = {
   pageTitle: 'Bientôt disponible',
@@ -9,11 +9,6 @@ export const COMING_SOON_COPY = {
       title: 'Réunions',
       description:
         'Cet espace vous aidera bientôt à préparer vos réunions et à retrouver les informations qui s’y rapportent.'
-    },
-    computer: {
-      title: 'Mon ordinateur',
-      description:
-        'Vous pourrez bientôt mieux comprendre ce qui occupe l’espace sur votre ordinateur.'
     },
     guides: {
       title: 'Guides',

@@ -13,6 +13,21 @@ export function formatSize(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
 }
 
+export function formatDiskSpace(bytes: number): string {
+  const units = ['o', 'Ko', 'Mo', 'Go', 'To']
+  let value = bytes
+  let unitIndex = 0
+
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024
+    unitIndex++
+  }
+
+  return unitIndex === 0
+    ? `${value} ${units[unitIndex]}`
+    : `${value.toFixed(1)} ${units[unitIndex]}`
+}
+
 /** How much smaller the result is, as a positive percentage when it shrank. */
 export function savedPercent(before: number, after: number): number {
   if (before <= 0) {

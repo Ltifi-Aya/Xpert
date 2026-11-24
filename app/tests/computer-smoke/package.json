@@ -1,0 +1,5 @@
+{
+  "name": "xpert-computer-smoke",
+  "private": true,
+  "main": "../../out/computer-smoke/main/main.js"
+}

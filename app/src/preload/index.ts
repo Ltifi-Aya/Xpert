@@ -2,11 +2,17 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type {
   ChosenDocument,
+  AccentCharacterId,
+  AddFrenchKeyboardResult,
+  ComputerDiskUsage,
+  ComputerKeyboardLayout,
+  ComputerResult,
   CompressionMode,
   CompressionOutcome,
   CompressionProgress,
   MergedDocument,
   TranslationGuidanceOutcome,
+  UsefulShortcutId,
   WordConversionResult,
   WordGuidanceOutcome
 } from '../shared/types'
@@ -64,7 +70,19 @@ const api = {
     return () => ipcRenderer.removeListener('doc:compression-progress', listener)
   },
   openDocument: (filePath: string): Promise<string> => ipcRenderer.invoke('doc:open', filePath),
-  revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath)
+  revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath),
+  getComputerKeyboards: (): Promise<ComputerResult<ComputerKeyboardLayout[]>> =>
+    ipcRenderer.invoke('computer:keyboards'),
+  addFrenchKeyboard: (): Promise<AddFrenchKeyboardResult> =>
+    ipcRenderer.invoke('computer:add-french-keyboard'),
+  getComputerDiskUsage: (): Promise<ComputerResult<ComputerDiskUsage[]>> =>
+    ipcRenderer.invoke('computer:disk-usage'),
+  openStorageSettings: (): Promise<ComputerResult<true>> =>
+    ipcRenderer.invoke('computer:open-storage-settings'),
+  copyAccentCharacter: (id: AccentCharacterId): Promise<ComputerResult<true>> =>
+    ipcRenderer.invoke('computer:copy-accent', id),
+  copyUsefulShortcut: (id: UsefulShortcutId): Promise<ComputerResult<true>> =>
+    ipcRenderer.invoke('computer:copy-shortcut', id)
 }
 
 export type XpertApi = typeof api
