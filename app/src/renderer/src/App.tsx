@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CompressPanel from './components/CompressPanel'
+import HelpPanel from './components/HelpPanel'
 import HomePage from './components/HomePage'
 import Logo from './components/Logo'
 import TranslationPanel from './components/TranslationPanel'
@@ -97,6 +98,7 @@ function App(): React.JSX.Element {
       </header>
 
       <main className="screen">
+        <HelpPanel active={activeSpace === 'help'} />
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
 
         <div hidden={activeSpace !== 'documents'}>
@@ -248,19 +250,11 @@ function App(): React.JSX.Element {
           </section>
         </div>
 
-        {activeSpace !== 'home' && activeSpace !== 'documents' && (
+        {activeSpace !== 'home' && activeSpace !== 'documents' && activeSpace !== 'help' && (
           <section className="coming-soon" data-space={activeSpace}>
             <h1>{COMING_SOON_COPY.pageTitle}</h1>
-            <h2>
-              {activeSpace === 'help'
-                ? COMING_SOON_COPY.help.title
-                : COMING_SOON_COPY.spaces[activeSpace].title}
-            </h2>
-            <p>
-              {activeSpace === 'help'
-                ? COMING_SOON_COPY.help.description
-                : COMING_SOON_COPY.spaces[activeSpace].description}
-            </p>
+            <h2>{COMING_SOON_COPY.spaces[activeSpace].title}</h2>
+            <p>{COMING_SOON_COPY.spaces[activeSpace].description}</p>
           </section>
         )}
       </main>
