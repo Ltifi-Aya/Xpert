@@ -64,7 +64,9 @@ const api = {
     return () => ipcRenderer.removeListener('doc:compression-progress', listener)
   },
   openDocument: (filePath: string): Promise<string> => ipcRenderer.invoke('doc:open', filePath),
-  revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath)
+  revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath),
+  confirmScreenShare: (helperName: string): Promise<boolean> =>
+    ipcRenderer.invoke('help:confirm-screen-share', helperName)
 }
 
 export type XpertApi = typeof api
