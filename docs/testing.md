@@ -65,3 +65,19 @@ Filled in as each mode is measured.
 | Guidance | GP_01 | 2.95 MB | — | — | by definition the reference |
 | Maximum | GP_01 | 2.95 MB | | | |
 | Standard | GP_01 | 2.95 MB | | | |
+
+## Remote assistance (local test, November 25, 2026)
+
+Setup: backend in Docker, two app windows on the same computer.
+
+| Check | Result |
+|---|---|
+| Session code shown to the person who needs help | OK |
+| Helper joins with first name and code | OK |
+| Native consent before sharing | OK |
+| Red sharing banner visible during the session | OK |
+| Pointer appears where the helper clicks | OK |
+| "Arrêter" stops the sharing | OK |
+| Wrong code, refusal, backend stopped mid-session | Clear French messages, no crash |
+
+Not tested yet: two different networks (needs the deployed backend and a TURN server).
