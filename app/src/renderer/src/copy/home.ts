@@ -7,7 +7,7 @@ export const HOME_COPY = {
     documents: 'Assembler, alléger, convertir ou traduire vos documents.',
     meetings: 'Repérer les liens d’invitation, préparer la réunion et tester vos appareils.',
     computer: 'Bientôt : mieux comprendre ce qui occupe l’espace sur votre ordinateur.',
-    guides: 'Bientôt : suivre des explications pas à pas pour vos tâches courantes.',
+    guides: 'Trouver des guides pas à pas pour Word, Excel, PowerPoint, Teams et Outlook.',
     assistant: 'Bientôt : obtenir de l’aide pour avancer sur vos tâches professionnelles.',
     security: 'Vérifier des liens et mots de passe localement et découvrir des conseils pratiques.'
   } satisfies Record<WorkspaceId, string>,
@@ -15,7 +15,7 @@ export const HOME_COPY = {
     documents: 'Prêt',
     meetings: 'Prêt',
     computer: 'Aperçu',
-    guides: 'Aperçu',
+    guides: 'Prêt',
     assistant: 'Aperçu',
     security: 'Prêt'
   } satisfies Record<WorkspaceId, string>,

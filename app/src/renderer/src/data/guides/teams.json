@@ -1,0 +1,50 @@
+{
+  "name": "Teams",
+  "tasks": [
+    {
+      "id": "join-meeting",
+      "title": "Rejoindre une réunion",
+      "steps": [
+        "Ouvrez le lien reçu ou votre calendrier Teams.",
+        "Vérifiez le micro, la caméra et le nom affiché avant d’entrer.",
+        "Sélectionnez Rejoindre maintenant."
+      ]
+    },
+    {
+      "id": "mute",
+      "title": "Couper ou activer le micro",
+      "steps": [
+        "Dans les commandes de réunion, repérez l’icône du micro.",
+        "Sélectionnez-la pour couper ou réactiver le son.",
+        "Vérifiez l’icône et l’indicateur avant de parler."
+      ]
+    },
+    {
+      "id": "share-screen",
+      "title": "Partager son écran",
+      "steps": [
+        "Sélectionnez Partager dans les commandes de réunion.",
+        "Choisissez une fenêtre précise plutôt que l’écran entier si possible.",
+        "Vérifiez l’aperçu et arrêtez le partage dès que vous avez terminé."
+      ]
+    },
+    {
+      "id": "raise-hand",
+      "title": "Lever la main",
+      "steps": [
+        "Sélectionnez Réactions dans les commandes de réunion.",
+        "Choisissez Lever la main.",
+        "Sélectionnez de nouveau la main ou Baisser la main pour l’abaisser."
+      ]
+    },
+    {
+      "id": "schedule-meeting",
+      "title": "Planifier une réunion",
+      "steps": [
+        "Ouvrez Calendrier dans Teams et choisissez Nouvelle réunion.",
+        "Ajoutez un titre, une date et les personnes invitées.",
+        "Vérifiez le fuseau horaire et les destinataires, puis envoyez l’invitation."
+      ]
+    }
+  ]
+}

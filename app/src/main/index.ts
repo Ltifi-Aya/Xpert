@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { registerDocumentHandlers } from './documents/ipc'
 import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
+import { registerSoftwareHandlers } from './workspaces/software'
 
 function createWindow(): void {
   // Create the browser window.
@@ -56,6 +57,7 @@ app.whenReady().then(() => {
   registerDocumentHandlers()
   registerHelpHandlers()
   registerMeetingHandlers()
+  registerSoftwareHandlers()
 
   createWindow()
 

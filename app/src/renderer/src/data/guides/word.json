@@ -1,0 +1,50 @@
+{
+  "name": "Word",
+  "tasks": [
+    {
+      "id": "write-document",
+      "title": "Créer et enregistrer un document",
+      "steps": [
+        "Ouvrez Word et choisissez Document vierge.",
+        "Saisissez votre texte, puis choisissez Fichier > Enregistrer sous.",
+        "Choisissez un emplacement approuvé, donnez un nom au document et sélectionnez Enregistrer."
+      ]
+    },
+    {
+      "id": "format-text",
+      "title": "Mettre en forme du texte",
+      "steps": [
+        "Sélectionnez le texte à modifier.",
+        "Dans l’onglet Accueil, choisissez une police, une taille ou un style.",
+        "Utilisez les styles de titre pour structurer le document et faciliter sa lecture."
+      ]
+    },
+    {
+      "id": "comments",
+      "title": "Ajouter un commentaire",
+      "steps": [
+        "Sélectionnez le passage concerné.",
+        "Choisissez Révision > Nouveau commentaire.",
+        "Rédigez le commentaire puis sélectionnez Envoyer ou cliquez en dehors du commentaire."
+      ]
+    },
+    {
+      "id": "track-changes",
+      "title": "Suivre les modifications",
+      "steps": [
+        "Ouvrez l’onglet Révision.",
+        "Activez Suivi des modifications avant de modifier le texte.",
+        "Relisez les changements et acceptez-les ou refusez-les depuis l’onglet Révision."
+      ]
+    },
+    {
+      "id": "save-pdf",
+      "title": "Enregistrer en PDF",
+      "steps": [
+        "Choisissez Fichier > Enregistrer sous ou Exporter.",
+        "Sélectionnez PDF comme format.",
+        "Vérifiez l’emplacement et le nom du nouveau fichier avant de l’enregistrer."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CompressPanel from './components/CompressPanel'
+import GuidesPanel from './components/GuidesPanel'
 import HelpPanel from './components/HelpPanel'
 import HomePage from './components/HomePage'
 import Logo from './components/Logo'
@@ -103,6 +104,7 @@ function App(): React.JSX.Element {
         <HelpPanel active={activeSpace === 'help'} />
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
         {activeSpace === 'meetings' && <MeetingsPanel />}
+        {activeSpace === 'guides' && <GuidesPanel />}
         {activeSpace === 'security' && <SecurityPanel />}
 
         <div hidden={activeSpace !== 'documents'}>

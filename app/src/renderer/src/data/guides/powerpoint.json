@@ -1,0 +1,50 @@
+{
+  "name": "PowerPoint",
+  "tasks": [
+    {
+      "id": "create-presentation",
+      "title": "Créer une présentation",
+      "steps": [
+        "Choisissez Nouvelle présentation et un thème sobre.",
+        "Ajoutez une diapositive avec Accueil > Nouvelle diapositive.",
+        "Enregistrez le fichier dans un emplacement approuvé."
+      ]
+    },
+    {
+      "id": "add-image",
+      "title": "Ajouter une image",
+      "steps": [
+        "Sélectionnez la diapositive concernée.",
+        "Choisissez Insertion > Images et sélectionnez l’image voulue.",
+        "Ajustez sa taille sans déformer l’image et ajoutez un texte de remplacement si nécessaire."
+      ]
+    },
+    {
+      "id": "presenter-notes",
+      "title": "Ajouter des notes de présentation",
+      "steps": [
+        "Sélectionnez une diapositive.",
+        "Affichez le volet Notes sous la diapositive.",
+        "Rédigez vos notes; vérifiez ce qui sera visible par le public avant de présenter."
+      ]
+    },
+    {
+      "id": "slideshow",
+      "title": "Lancer le diaporama",
+      "steps": [
+        "Ouvrez l’onglet Diaporama.",
+        "Choisissez À partir du début ou À partir de la diapositive actuelle.",
+        "Utilisez les flèches pour avancer et Échap pour quitter."
+      ]
+    },
+    {
+      "id": "save-pdf",
+      "title": "Exporter en PDF",
+      "steps": [
+        "Choisissez Fichier > Exporter ou Enregistrer sous.",
+        "Sélectionnez PDF et vérifiez si vous exportez les diapositives ou les documents.",
+        "Choisissez un emplacement et enregistrez le nouveau fichier."
+      ]
+    }
+  ]
+}

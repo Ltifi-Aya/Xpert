@@ -67,7 +67,9 @@ const api = {
   revealDocument: (filePath: string): Promise<void> => ipcRenderer.invoke('doc:reveal', filePath),
   confirmScreenShare: (helperName: string): Promise<boolean> =>
     ipcRenderer.invoke('help:confirm-screen-share', helperName),
-  openMeeting: (url: string): Promise<boolean> => ipcRenderer.invoke('meeting:open', url)
+  openMeeting: (url: string): Promise<boolean> => ipcRenderer.invoke('meeting:open', url),
+  openSoftware: (softwareId: string): Promise<'opened' | 'not-installed' | 'cancelled'> =>
+    ipcRenderer.invoke('software:open', softwareId)
 }
 
 export type XpertApi = typeof api
