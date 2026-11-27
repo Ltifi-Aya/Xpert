@@ -29,6 +29,7 @@ function HomePage({ onNavigate }: HomePageProps): React.JSX.Element {
           >
             <span className="space-card-title">{space.label}</span>
             <span className="space-card-description">{HOME_COPY.descriptions[space.id]}</span>
+            <span className="space-card-status">{HOME_COPY.status[space.id]}</span>
           </button>
         ))}
       </section>
