@@ -11,7 +11,7 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "test:local-workspaces": "node --experimental-strip-types --test tests/local-workspaces/meetings.test.mjs",
+    "test:local-workspaces": "node --experimental-strip-types --test tests/local-workspaces/meetings.test.mjs tests/local-workspaces/security.test.mjs",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
@@ -28,6 +28,9 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
+    "@zxcvbn-ts/core": "^4.3.0",
+    "@zxcvbn-ts/language-common": "^4.2.0",
+    "@zxcvbn-ts/language-fr": "^4.1.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438"
   },
