@@ -1,0 +1,50 @@
+{
+  "name": "Outlook",
+  "tasks": [
+    {
+      "id": "send-email",
+      "title": "Rédiger et envoyer un e-mail",
+      "steps": [
+        "Choisissez Nouveau courrier.",
+        "Vérifiez soigneusement les destinataires, l’objet et les pièces jointes.",
+        "Rédigez le message et sélectionnez Envoyer."
+      ]
+    },
+    {
+      "id": "calendar-event",
+      "title": "Créer un rendez-vous",
+      "steps": [
+        "Ouvrez Calendrier et choisissez Nouvel événement.",
+        "Ajoutez un titre, une date, une heure et un lieu.",
+        "Vérifiez le fuseau horaire et enregistrez ou envoyez l’invitation."
+      ]
+    },
+    {
+      "id": "attach-file",
+      "title": "Joindre un fichier",
+      "steps": [
+        "Dans un nouveau message, choisissez Joindre un fichier.",
+        "Sélectionnez le fichier voulu et vérifiez son nom avant l’envoi.",
+        "Vérifiez que les destinataires sont autorisés à recevoir ce document."
+      ]
+    },
+    {
+      "id": "organize-folder",
+      "title": "Créer un dossier de classement",
+      "steps": [
+        "Dans la liste des dossiers, faites un clic droit sur la boîte de réception.",
+        "Choisissez Nouveau dossier et donnez-lui un nom clair.",
+        "Déplacez les messages voulus dans ce dossier."
+      ]
+    },
+    {
+      "id": "automatic-reply",
+      "title": "Configurer une réponse automatique",
+      "steps": [
+        "Ouvrez Paramètres ou Fichier, puis Réponses automatiques.",
+        "Activez la réponse et choisissez une période si nécessaire.",
+        "Rédigez un message qui ne divulgue pas de détails confidentiels, puis enregistrez."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Excel",
+  "tasks": [
+    {
+      "id": "sum",
+      "title": "Faire une somme",
+      "steps": [
+        "Sélectionnez la cellule où afficher le résultat.",
+        "Saisissez =SOMME( puis sélectionnez les cellules à additionner.",
+        "Fermez la parenthèse et appuyez sur Entrée."
+      ]
+    },
+    {
+      "id": "freeze-top-row",
+      "title": "Figer la première ligne",
+      "steps": [
+        "Ouvrez l’onglet Affichage.",
+        "Choisissez Figer les volets.",
+        "Sélectionnez Figer la ligne supérieure."
+      ]
+    },
+    {
+      "id": "chart",
+      "title": "Créer un graphique",
+      "steps": [
+        "Sélectionnez les cellules contenant les données et leurs intitulés.",
+        "Ouvrez Insertion et choisissez un type de graphique.",
+        "Vérifiez le titre, les axes et les données avant de partager le graphique."
+      ]
+    },
+    {
+      "id": "sort",
+      "title": "Trier des données",
+      "steps": [
+        "Cliquez dans la plage ou le tableau à trier.",
+        "Dans l’onglet Données, choisissez Trier.",
+        "Sélectionnez la colonne, l’ordre et confirmez que la plage entière est sélectionnée."
+      ]
+    },
+    {
+      "id": "save-pdf",
+      "title": "Enregistrer en PDF",
+      "steps": [
+        "Choisissez Fichier > Exporter ou Enregistrer sous.",
+        "Sélectionnez PDF et vérifiez les options de publication.",
+        "Choisissez où enregistrer le nouveau fichier PDF."
+      ]
+    }
+  ]
+}

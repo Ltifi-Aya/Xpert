@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import CompressPanel from './components/CompressPanel'
+import GuidesPanel from './components/GuidesPanel'
 import HelpPanel from './components/HelpPanel'
 import HomePage from './components/HomePage'
 import Logo from './components/Logo'
+import MeetingsPanel from './components/MeetingsPanel'
+import SecurityPanel from './components/SecurityPanel'
 import TranslationPanel from './components/TranslationPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
 import { formatSize } from '../../shared/format'
@@ -100,6 +103,9 @@ function App(): React.JSX.Element {
       <main className="screen">
         <HelpPanel active={activeSpace === 'help'} />
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
+        {activeSpace === 'meetings' && <MeetingsPanel />}
+        {activeSpace === 'guides' && <GuidesPanel />}
+        {activeSpace === 'security' && <SecurityPanel />}
 
         <div hidden={activeSpace !== 'documents'}>
           <section className="documents-page">
