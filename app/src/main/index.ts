@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerDocumentHandlers } from './documents/ipc'
+import { registerAssistantHandlers } from './workspaces/assistant'
 import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
 import { registerSoftwareHandlers } from './workspaces/software'
@@ -55,6 +56,7 @@ app.whenReady().then(() => {
   })
 
   registerDocumentHandlers()
+  registerAssistantHandlers()
   registerHelpHandlers()
   registerMeetingHandlers()
   registerSoftwareHandlers()

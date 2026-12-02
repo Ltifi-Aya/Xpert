@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AssistantPanel from './components/AssistantPanel'
 import CompressPanel from './components/CompressPanel'
 import GuidesPanel from './components/GuidesPanel'
 import HelpPanel from './components/HelpPanel'
@@ -13,6 +14,7 @@ import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../sh
 import { DOCUMENTS_COPY, DOCUMENT_TOOLS, type DocumentToolId } from './copy/documents'
 import { COMING_SOON_COPY } from './copy/coming-soon'
 import { SHELL_COPY, SPACE_NAVIGATION, type SpaceId } from './copy/shell'
+import type { AssistantActionId } from './copy/assistant'
 
 type MergeStatus =
   | { kind: 'idle' }
@@ -76,6 +78,15 @@ function App(): React.JSX.Element {
     }
   }
 
+  const openAssistantAction = (action: AssistantActionId): void => {
+    if (action === 'guides') {
+      setActiveSpace('guides')
+      return
+    }
+    setActiveTool(action)
+    setActiveSpace('documents')
+  }
+
   const mergeFiles = merge.kind === 'ready' || merge.kind === 'merging' ? merge.files : []
   const canMerge = mergeFiles.length >= MERGE_LIMITS.minFiles
 
@@ -105,6 +116,7 @@ function App(): React.JSX.Element {
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
         {activeSpace === 'meetings' && <MeetingsPanel />}
         {activeSpace === 'guides' && <GuidesPanel />}
+        {activeSpace === 'assistant' && <AssistantPanel onOpenAction={openAssistantAction} />}
         {activeSpace === 'security' && <SecurityPanel />}
 
         <div hidden={activeSpace !== 'documents'}>
@@ -256,13 +268,16 @@ function App(): React.JSX.Element {
           </section>
         </div>
 
-        {activeSpace !== 'home' && activeSpace !== 'documents' && activeSpace !== 'help' && (
-          <section className="coming-soon" data-space={activeSpace}>
-            <h1>{COMING_SOON_COPY.pageTitle}</h1>
-            <h2>{COMING_SOON_COPY.spaces[activeSpace].title}</h2>
-            <p>{COMING_SOON_COPY.spaces[activeSpace].description}</p>
-          </section>
-        )}
+        {activeSpace !== 'home' &&
+          activeSpace !== 'documents' &&
+          activeSpace !== 'help' &&
+          activeSpace !== 'assistant' && (
+            <section className="coming-soon" data-space={activeSpace}>
+              <h1>{COMING_SOON_COPY.pageTitle}</h1>
+              <h2>{COMING_SOON_COPY.spaces[activeSpace].title}</h2>
+              <p>{COMING_SOON_COPY.spaces[activeSpace].description}</p>
+            </section>
+          )}
       </main>
     </div>
   )

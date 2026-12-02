@@ -10,6 +10,11 @@ import type {
   WordConversionResult,
   WordGuidanceOutcome
 } from '../shared/types'
+import type {
+  AssistantAnswerResult,
+  AssistantRequest,
+  AssistantStatusResult
+} from '../shared/assistant'
 
 function isCompressionProgress(value: unknown): value is CompressionProgress {
   if (typeof value !== 'object' || value === null) {
@@ -69,7 +74,10 @@ const api = {
     ipcRenderer.invoke('help:confirm-screen-share', helperName),
   openMeeting: (url: string): Promise<boolean> => ipcRenderer.invoke('meeting:open', url),
   openSoftware: (softwareId: string): Promise<'opened' | 'not-installed' | 'cancelled'> =>
-    ipcRenderer.invoke('software:open', softwareId)
+    ipcRenderer.invoke('software:open', softwareId),
+  getAssistantStatus: (): Promise<AssistantStatusResult> => ipcRenderer.invoke('assistant:status'),
+  askAssistant: (request: AssistantRequest): Promise<AssistantAnswerResult> =>
+    ipcRenderer.invoke('assistant:ask', request)
 }
 
 export type XpertApi = typeof api
