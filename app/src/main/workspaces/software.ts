@@ -132,6 +132,12 @@ function findSoftwareExecutable(softwareId: SoftwareId): string | null {
   return resolveLinuxExecutable(application.linuxExecutables)
 }
 
+export function detectInstalledSoftwareIds(): SoftwareId[] {
+  return (Object.keys(APPLICATIONS) as SoftwareId[]).filter(
+    (softwareId) => findSoftwareExecutable(softwareId) !== null
+  )
+}
+
 function launchFixedExecutable(executable: string, args: string[] = []): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, {

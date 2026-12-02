@@ -8,7 +8,7 @@ export const HOME_COPY = {
     meetings: 'Repérer les liens d’invitation, préparer la réunion et tester vos appareils.',
     computer: 'Bientôt : mieux comprendre ce qui occupe l’espace sur votre ordinateur.',
     guides: 'Trouver des guides pas à pas pour Word, Excel, PowerPoint, Teams et Outlook.',
-    assistant: 'Bientôt : obtenir de l’aide pour avancer sur vos tâches professionnelles.',
+    assistant: 'Poser une question en français et recevoir des étapes claires et adaptées.',
     security: 'Vérifier des liens et mots de passe localement et découvrir des conseils pratiques.'
   } satisfies Record<WorkspaceId, string>,
   status: {
@@ -16,7 +16,7 @@ export const HOME_COPY = {
     meetings: 'Prêt',
     computer: 'Aperçu',
     guides: 'Prêt',
-    assistant: 'Aperçu',
+    assistant: 'Prêt',
     security: 'Prêt'
   } satisfies Record<WorkspaceId, string>,
   tipTitle: 'Astuce du jour',
