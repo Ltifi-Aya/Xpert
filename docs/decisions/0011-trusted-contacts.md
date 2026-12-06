@@ -1,7 +1,7 @@
 # ADR 0011 — Trusted contacts and authenticated assistance requests
 
 - **Date:** December 6, 2026
-- **Status:** proposed
+- **Status:** accepted
 - **Author:** Aya Ltifi
 
 ## Context
@@ -58,8 +58,12 @@ not valid credentials; cleanup is a separate maintenance concern.
   once, persist only its digest, enforce a short server-side expiry, and allow
   explicit revocation.
 - Apply a shared, time-windowed login attempt limit keyed by normalized account
-  and source address. Use a generic French failure response for unknown emails,
+  and source address: five failed attempts per 15 minutes, followed by a
+  15-minute lockout. Use a generic French failure response for unknown emails,
   wrong passwords, and locked accounts.
+- Allow self-service caregiver registration without email verification for the
+  local development release. Normalize email addresses and rate-limit
+  registrations; do not imply that an unverified email proves identity.
 - Authenticate caregiver WebSockets before accepting help-request events.
   Tokens must not appear in URLs, logs, or error messages.
 
@@ -95,9 +99,9 @@ not valid credentials; cleanup is a separate maintenance concern.
    service relays only signaling data and request state. The existing numeric
    session-code flow remains available as a fallback.
 
-Enforce a per-device request limit and a single active request. The exact
-numeric quotas must be set before implementation and deployment; they are not
-silently treated as unlimited.
+Enforce a per-device limit of five requests per hour and a single active
+request. Rejected and expired requests count toward the limit; the limit is
+shared across backend processes and is not silently treated as unlimited.
 
 ### Threats and mitigations
 
@@ -117,8 +121,9 @@ silently treated as unlimited.
 ### Infrastructure boundary
 
 The desktop application requires a configured HTTPS/WSS service origin that is
-trusted by the release. A loopback development URL is not usable by a caregiver
-on another computer. The production origin and the Docker network/database
+trusted by the release. Local development uses `http://127.0.0.1:8000` and
+`ws://127.0.0.1:8000`; this loopback origin is not usable by a caregiver on
+another computer. The production origin and the Docker network/database
 configuration must be supplied and reviewed separately; no service URL or secret
 is invented in this decision.
 
@@ -132,9 +137,12 @@ is invented in this decision.
   coordination across backend processes.
 - Help requests can be delivered only while an authenticated caregiver client
   is connected. Offline push delivery is not part of this decision.
+- Self-service accounts do not verify email ownership; do not use the email
+  address as proof of identity or claim that registration emails are verified.
 - The screen remains sensitive even with encrypted WebRTC: an accepted helper
   can see visible information, so the assisted person must be able to identify
   the helper and stop sharing at any time.
-- Production readiness depends on choosing the service origin, setting explicit
-  request and login quotas, and separately completing the protected service
-  deployment.
+- Production readiness depends on choosing the service origin and separately
+  completing the protected service deployment. The request and login quotas are
+  five per hour per device and five failed attempts per 15 minutes per account
+  and source address, respectively.
