@@ -3,6 +3,7 @@ export const SPACE_NAVIGATION = [
   { id: 'documents', label: 'Documents' },
   { id: 'meetings', label: 'Réunions' },
   { id: 'computer', label: 'Ordinateur' },
+  { id: 'trusted-contacts', label: 'Mes proches' },
   { id: 'guides', label: 'Guides' },
   { id: 'assistant', label: 'Assistant IA' },
   { id: 'security', label: 'Sécurité' }

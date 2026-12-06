@@ -116,9 +116,16 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 | Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Complete |
 | Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Complete on Windows |
 | Translation guidance (DeepL; user uploads manually after warning) | ✅ Complete |
+| Trusted contacts (one-time pairing, help requests, caregiver notifications) | 🛠️ Implemented; PostgreSQL setup and cross-device service configuration remain |
 | CI (typecheck and lint on pull requests and pushes to `main`) | ✅ Active |
 | Windows x64 installer | ✅ Built: `app/dist/xpert-0.1.0-setup.exe` (unsigned) |
 | v0.1.0 release | ⏳ Candidate prepared; manual acceptance tests and publication remain |
+
+Trusted contacts require a configured PostgreSQL database and the Alembic
+migration before the API can serve account or pairing requests. The desktop
+defaults to a loopback API; cross-device use requires an HTTPS/WSS service
+origin configured through `XPERT_BACKEND_URL`. The current Compose file does not
+yet provision PostgreSQL, and no remote service deployment is included.
 
 ## License
 

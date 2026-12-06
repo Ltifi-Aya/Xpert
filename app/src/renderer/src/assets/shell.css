@@ -697,6 +697,120 @@
   border: 0;
 }
 
+.trusted-pair-form,
+.trusted-auth-form {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 36rem;
+  margin-top: 1rem;
+}
+
+.trusted-pair-form label,
+.trusted-auth-form label {
+  margin-top: 0.35rem;
+  font-weight: 700;
+}
+
+.trusted-pair-form input,
+.trusted-auth-form input {
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #827a70;
+  border-radius: 0.6rem;
+  color: var(--color-text);
+  background: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  user-select: text;
+}
+
+.trusted-pair-form input:focus-visible,
+.trusted-auth-form input:focus-visible,
+.trusted-contacts-page button:focus-visible {
+  outline: 3px solid #202b49;
+  outline-offset: 2px;
+}
+
+.trusted-auth-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.trusted-contact-list,
+.trusted-incoming ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trusted-contact-list li,
+.trusted-incoming li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.trusted-invitation {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-alt);
+}
+
+.trusted-invitation h3,
+.trusted-incoming h3 {
+  margin: 0 0 0.65rem;
+}
+
+.trusted-invitation output {
+  display: block;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #202b49;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.trusted-invitation p {
+  margin-bottom: 0;
+}
+
+.trusted-incoming {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.trusted-contacts-page .help-role-switch button {
+  min-height: 48px;
+  color: var(--color-text);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.trusted-contacts-page .help-role-switch button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-surface-alt);
+}
+
 @media (max-width: 900px) {
   .app-header {
     align-items: flex-start;
@@ -731,6 +845,12 @@
 
   .daily-tip {
     align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .trusted-contact-list li,
+  .trusted-incoming li {
+    align-items: stretch;
     flex-direction: column;
   }
 }

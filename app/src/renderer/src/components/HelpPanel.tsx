@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { TRUSTED_CONTACTS_COPY as TRUSTED_COPY } from '../copy/trusted-contacts'
+import type { TrustedServiceInfo } from '../../../shared/trusted-contacts'
 
-type Role = 'assisted' | 'helper'
+export type HelpRole = 'assisted' | 'helper'
+type AssistedMode = 'choose' | 'requesting' | 'legacy'
 type Status =
   | 'idle'
   | 'connecting'
   | 'waiting'
+  | 'waiting-for-caregiver'
   | 'incoming'
   | 'starting-share'
   | 'joining'
@@ -15,7 +19,6 @@ type Status =
   | 'error'
 type Pointer = { x: number; y: number } | null
 
-const SIGNALING_URL = 'ws://127.0.0.1:8000/ws/help'
 const STUN_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }]
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -52,16 +55,31 @@ function readableServerError(message: ServerMessage): string {
   )
 }
 
-function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
-  const [role, setRole] = useState<Role>('assisted')
+function HelpPanel({
+  active,
+  onOpenTrustedContacts,
+  role,
+  onRoleChange
+}: {
+  active: boolean
+  onOpenTrustedContacts: () => void
+  role: HelpRole
+  onRoleChange: (role: HelpRole) => void
+}): React.JSX.Element {
+  const [assistedMode, setAssistedMode] = useState<AssistedMode>('choose')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
   const [sessionCode, setSessionCode] = useState<string | null>(null)
   const [helperName, setHelperName] = useState('')
   const [enteredCode, setEnteredCode] = useState('')
+  const [trustedRequestId, setTrustedRequestId] = useState<string | null>(null)
+  const [showHelpSteps, setShowHelpSteps] = useState(false)
+  const [serviceInfo, setServiceInfo] = useState<TrustedServiceInfo | null>(null)
   const [pointer, setPointer] = useState<Pointer>(null)
   const [localStream, setLocalStream] = useState<MediaStream | null>(null)
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const socketRef = useRef<WebSocket | null>(null)
   const peerRef = useRef<RTCPeerConnection | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
@@ -70,6 +88,9 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
   const remoteVideoRef = useRef<HTMLVideoElement>(null)
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([])
   const expectedCloseRef = useRef(false)
+  const roleRef = useRef<HelpRole>(role)
+  const trustedRequestRef = useRef<{ requestId: string; caregiverEmail: string } | null>(null)
+  const serviceInfoRef = useRef<TrustedServiceInfo | null>(null)
 
   const cleanup = (notifyPeer: boolean): void => {
     const socket = socketRef.current
@@ -92,7 +113,18 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
   }
 
   const fail = (message: string): void => {
+    const requestId = trustedRequestRef.current?.requestId ?? trustedRequestId
+    if (requestId) {
+      void window.api.cancelTrustedHelpRequest(requestId).then((result) => {
+        if (!result.ok) {
+          setError(result.message)
+        }
+      })
+      trustedRequestRef.current = null
+      setTrustedRequestId(null)
+    }
     cleanup(false)
+    void window.api.stopTrustedEvents()
     setError(message)
     setStatus('error')
   }
@@ -203,6 +235,14 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
     if (message.type === 'created') {
       setSessionCode(message.code ?? null)
       setStatus('waiting')
+      const request = trustedRequestRef.current
+      if (request && message.code) {
+        const result = await window.api.attachTrustedSessionCode(request.requestId, message.code)
+        if (!result.ok) {
+          fail(result.message)
+          return
+        }
+      }
       return
     }
     if (message.type === 'incoming') {
@@ -221,7 +261,18 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
       }
       if (!accepted) {
         send(socket, { type: 'decline' })
-        setError('Vous avez refusé le partage d’écran.')
+        let refusalMessage = 'Vous avez refusé le partage d’écran.'
+        const requestId = trustedRequestRef.current?.requestId
+        if (requestId) {
+          const result = await window.api.cancelTrustedHelpRequest(requestId)
+          if (!result.ok) {
+            refusalMessage = `${refusalMessage} ${result.message}`
+          }
+          trustedRequestRef.current = null
+          setTrustedRequestId(null)
+          await window.api.stopTrustedEvents()
+        }
+        setError(refusalMessage)
         cleanup(false)
         setStatus('stopped')
         return
@@ -271,7 +322,7 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
       return
     }
     if (message.type === 'accepted') {
-      if (role === 'assisted') {
+      if (roleRef.current === 'assisted') {
         setStatus('sharing')
         const peer = peerRef.current
         if (!peer) {
@@ -304,16 +355,28 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
     }
   }
 
-  const openSocket = (onOpen: (socket: WebSocket) => void): void => {
+  const openSocket = async (onOpen: (socket: WebSocket) => void): Promise<void> => {
     setError(null)
     setStatus('connecting')
     expectedCloseRef.current = false
+    let currentServiceInfo = serviceInfoRef.current
+    if (!currentServiceInfo) {
+      const result = await window.api.getTrustedServiceInfo()
+      if (!result.ok) {
+        setError(result.message)
+        setStatus('error')
+        return
+      }
+      currentServiceInfo = result.value
+      serviceInfoRef.current = currentServiceInfo
+      setServiceInfo(currentServiceInfo)
+    }
     let socket: WebSocket
     try {
-      socket = new WebSocket(SIGNALING_URL)
+      socket = new WebSocket(currentServiceInfo.signalingUrl)
     } catch (socketError) {
       console.error(socketError)
-      fail('Impossible de joindre le serveur d’aide. Vérifiez que le backend local est lancé.')
+      fail('Impossible de joindre le service d’aide. Vérifiez votre connexion et réessayez.')
       return
     }
     socketRef.current = socket
@@ -331,7 +394,7 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
     }
     socket.onerror = () => {
       if (!expectedCloseRef.current) {
-        fail('Impossible de joindre le serveur d’aide. Vérifiez que le backend local est lancé.')
+        fail('Impossible de joindre le service d’aide. Vérifiez votre connexion et réessayez.')
       }
     }
     socket.onclose = () => {
@@ -341,15 +404,19 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
     }
   }
 
-  const startAssistedSession = (): void => {
+  const startAssistedSession = (handoff?: { requestId: string; caregiverEmail: string }): void => {
+    trustedRequestRef.current = handoff
+      ? { requestId: handoff.requestId, caregiverEmail: handoff.caregiverEmail }
+      : null
+    setTrustedRequestId(handoff?.requestId ?? null)
+    setAssistedMode(handoff ? 'requesting' : 'legacy')
     setSessionCode(null)
-    openSocket((socket) => send(socket, { type: 'create', name: 'Votre proche' }))
+    void openSocket((socket) => send(socket, { type: 'create', name: 'Votre proche' }))
   }
-  const startAssistedSessionRef = useRef(startAssistedSession)
 
-  const joinSession = (): void => {
-    const code = enteredCode.trim()
-    const name = helperName.trim()
+  const joinSession = (providedCode?: string, providedName?: string): void => {
+    const code = (providedCode ?? enteredCode).trim()
+    const name = (providedName ?? helperName).trim()
     if (!/^\d{6}$/.test(code)) {
       setError('Saisissez le code à six chiffres donné par votre proche.')
       setStatus('error')
@@ -360,28 +427,91 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
       setStatus('error')
       return
     }
-    openSocket((socket) => send(socket, { type: 'join', code, name }))
+    void openSocket((socket) => send(socket, { type: 'join', code, name }))
     setStatus('joining')
   }
 
-  const stopSession = (): void => {
+  const requestTrustedHelp = async (): Promise<void> => {
+    setBusy(true)
+    setError(null)
+    const result = await window.api.createTrustedHelpRequest()
+    if (!result.ok) {
+      setError(result.message)
+      setStatus('error')
+      setBusy(false)
+      return
+    }
+    trustedRequestRef.current = { requestId: result.value.id, caregiverEmail: '' }
+    setTrustedRequestId(result.value.id)
+    setAssistedMode('requesting')
+    setStatus('waiting-for-caregiver')
+    setBusy(false)
+  }
+
+  const cancelTrustedHelp = async (): Promise<void> => {
+    const requestId = trustedRequestRef.current?.requestId ?? trustedRequestId
+    if (requestId) {
+      const result = await window.api.cancelTrustedHelpRequest(requestId)
+      if (!result.ok) {
+        setError(result.message)
+        return
+      }
+    }
+    trustedRequestRef.current = null
+    setTrustedRequestId(null)
+    setStatusMessage(null)
+    setStatus('idle')
+    setAssistedMode('choose')
+    await window.api.stopTrustedEvents()
+  }
+
+  const stopSession = async (): Promise<void> => {
+    const requestId = trustedRequestRef.current?.requestId ?? trustedRequestId
     cleanup(true)
     setSessionCode(null)
+    trustedRequestRef.current = null
+    setTrustedRequestId(null)
+    if (requestId) {
+      const result = await window.api.cancelTrustedHelpRequest(requestId)
+      if (!result.ok) {
+        setError(result.message)
+        setStatus('error')
+        return
+      }
+    }
+    await window.api.stopTrustedEvents()
     setError(null)
+    setStatusMessage(null)
+    setAssistedMode(requestId ? 'choose' : 'legacy')
     setStatus('stopped')
   }
 
-  const switchRole = (nextRole: Role): void => {
+  const switchRole = async (nextRole: HelpRole): Promise<void> => {
     if (nextRole === role) {
       return
+    }
+    if (trustedRequestRef.current) {
+      const result = await window.api.cancelTrustedHelpRequest(trustedRequestRef.current.requestId)
+      if (!result.ok) {
+        setError(result.message)
+        return
+      }
+      trustedRequestRef.current = null
+      setTrustedRequestId(null)
     }
     if (socketRef.current) {
       cleanup(true)
     }
-    setRole(nextRole)
+    await window.api.stopTrustedEvents()
+    roleRef.current = nextRole
+    onRoleChange(nextRole)
     setSessionCode(null)
     setError(null)
+    setStatusMessage(null)
     setStatus('idle')
+    if (nextRole === 'assisted') {
+      setAssistedMode('choose')
+    }
   }
 
   const showPointer = (event: React.MouseEvent<HTMLVideoElement>): void => {
@@ -408,16 +538,62 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
   }, [remoteStream])
 
   useEffect(() => {
-    startAssistedSessionRef.current = startAssistedSession
-  })
+    if (!active) {
+      return undefined
+    }
+    let cancelled = false
+    void window.api.getTrustedServiceInfo().then((result) => {
+      if (cancelled) {
+        return
+      }
+      if (result.ok) {
+        serviceInfoRef.current = result.value
+        setServiceInfo(result.value)
+      } else {
+        setError(result.message)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [active])
 
   useEffect(() => {
-    if (active && role === 'assisted' && status === 'idle') {
-      const timer = window.setTimeout(() => startAssistedSessionRef.current(), 0)
-      return () => window.clearTimeout(timer)
-    }
-    return undefined
-  }, [active, role, status])
+    roleRef.current = role
+  }, [role])
+
+  useEffect(() => {
+    startAssistedSessionRef.current = startAssistedSession
+    joinSessionRef.current = joinSession
+  })
+
+  const startAssistedSessionRef = useRef(startAssistedSession)
+  const joinSessionRef = useRef(joinSession)
+
+  useEffect(() => {
+    return window.api.onTrustedEvent((event) => {
+      if (event.type === 'request_accepted') {
+        roleRef.current = 'assisted'
+        onRoleChange('assisted')
+        trustedRequestRef.current = {
+          requestId: event.requestId,
+          caregiverEmail: event.caregiverEmail
+        }
+        setTrustedRequestId(event.requestId)
+        setAssistedMode('requesting')
+        startAssistedSessionRef.current({
+          requestId: event.requestId,
+          caregiverEmail: event.caregiverEmail
+        })
+      } else if (event.type === 'session_ready') {
+        roleRef.current = 'helper'
+        onRoleChange('helper')
+        setHelperName(event.caregiverEmail)
+        setEnteredCode(event.code)
+        joinSessionRef.current(event.code, event.caregiverEmail)
+      }
+    })
+  }, [onRoleChange])
 
   useEffect(
     () => () => {
@@ -444,19 +620,24 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
           <h1>Aide-moi</h1>
           <p>Un proche vous montre où cliquer. Vous gardez le contrôle de votre ordinateur.</p>
         </header>
+        {serviceInfo?.localOnly && (
+          <p className="workspace-warning" role="note">
+            {TRUSTED_COPY.localOnlyWarning(serviceInfo.origin)}
+          </p>
+        )}
 
         <div className="help-role-switch" role="group" aria-label="Choisir le type d’aide">
           <button
             type="button"
             aria-pressed={role === 'assisted'}
-            onClick={() => switchRole('assisted')}
+            onClick={() => void switchRole('assisted')}
           >
             J’ai besoin d’aide
           </button>
           <button
             type="button"
             aria-pressed={role === 'helper'}
-            onClick={() => switchRole('helper')}
+            onClick={() => void switchRole('helper')}
           >
             J’aide un proche
           </button>
@@ -464,21 +645,111 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
 
         {role === 'assisted' ? (
           <section className="help-card" aria-live="polite">
-            <h2>Demander à un proche</h2>
-            {sessionCode && (status === 'waiting' || status === 'incoming') && (
+            {assistedMode === 'choose' && (
               <>
-                <p>Donnez ce code à votre proche par téléphone. Il expire dans 10 minutes.</p>
-                <output className="help-code" aria-label="Code de la session">
-                  {sessionCode}
-                </output>
-                <p className="help-status">
-                  {status === 'incoming'
-                    ? 'Un proche demande à vous aider. Répondez à la confirmation.'
-                    : 'En attente de votre proche…'}
+                <h2>{TRUSTED_COPY.helpPreventTitle}</h2>
+                <p>{TRUSTED_COPY.helpPreventDescription}</p>
+                <div className="workspace-actions">
+                  <button
+                    className="xpert-button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void requestTrustedHelp()}
+                  >
+                    {busy ? 'Envoi…' : TRUSTED_COPY.helpPrevent}
+                  </button>
+                  <button
+                    className="xpert-button xpert-button-quiet"
+                    type="button"
+                    aria-expanded={showHelpSteps}
+                    onClick={() => setShowHelpSteps((shown) => !shown)}
+                  >
+                    {showHelpSteps ? 'Masquer les étapes' : TRUSTED_COPY.showSteps}
+                  </button>
+                </div>
+                {showHelpSteps && (
+                  <ol className="workspace-steps">
+                    {TRUSTED_COPY.pairingSteps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                )}
+                <p>
+                  <button
+                    className="xpert-button xpert-button-quiet"
+                    type="button"
+                    onClick={onOpenTrustedContacts}
+                  >
+                    {TRUSTED_COPY.openContacts}
+                  </button>
                 </p>
+                <button
+                  className="help-fallback-link"
+                  type="button"
+                  onClick={() => {
+                    setAssistedMode('legacy')
+                    setError(null)
+                    setStatus('idle')
+                  }}
+                >
+                  {TRUSTED_COPY.helpFallback}
+                </button>
               </>
             )}
-            {status === 'connecting' && <p role="status">Création d’un code sécurisé…</p>}
+            {assistedMode === 'requesting' && (
+              <>
+                <h2>{TRUSTED_COPY.helpPreventTitle}</h2>
+                <p role="status">
+                  {status === 'waiting-for-caregiver'
+                    ? TRUSTED_COPY.waitingForCaregiver
+                    : status === 'connecting' || status === 'waiting'
+                      ? 'Votre proche a accepté. Préparation de la connexion sécurisée…'
+                      : status === 'incoming'
+                        ? 'Répondez à la confirmation native pour partager votre écran.'
+                        : 'La demande d’aide est en cours.'}
+                </p>
+                {status !== 'sharing' && (
+                  <button
+                    className="xpert-button xpert-button-quiet"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void cancelTrustedHelp()}
+                  >
+                    {TRUSTED_COPY.cancelRequest}
+                  </button>
+                )}
+              </>
+            )}
+            {assistedMode === 'legacy' && (
+              <>
+                <h2>{TRUSTED_COPY.helpFallbackTitle}</h2>
+                <p>Votre proche saisira le code dans Xpert. Il expire dans 10 minutes.</p>
+                {sessionCode && (status === 'waiting' || status === 'incoming') && (
+                  <>
+                    <output className="help-code" aria-label="Code de la session">
+                      {sessionCode}
+                    </output>
+                    <p className="help-status">
+                      {status === 'incoming'
+                        ? 'Un proche demande à vous aider. Répondez à la confirmation.'
+                        : 'En attente de votre proche…'}
+                    </p>
+                  </>
+                )}
+                {(status === 'idle' || status === 'stopped') && (
+                  <button
+                    className="xpert-button"
+                    type="button"
+                    onClick={() => startAssistedSession()}
+                  >
+                    {TRUSTED_COPY.createSessionCode}
+                  </button>
+                )}
+              </>
+            )}
+            {status === 'connecting' && assistedMode === 'legacy' && (
+              <p role="status">Création d’un code sécurisé…</p>
+            )}
             {status === 'starting-share' && (
               <p role="status">Choisissez l’écran à partager dans la fenêtre qui s’affiche.</p>
             )}
@@ -493,11 +764,6 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
                   />
                 )}
               </div>
-            )}
-            {status === 'stopped' && (
-              <button className="xpert-button" type="button" onClick={startAssistedSession}>
-                Créer un nouveau code
-              </button>
             )}
           </section>
         ) : (
@@ -570,9 +836,36 @@ function HelpPanel({ active }: { active: boolean }): React.JSX.Element {
           </section>
         )}
 
+        {statusMessage && (
+          <p className="help-status" role="status">
+            {statusMessage}
+          </p>
+        )}
         {error && (
           <div className="help-error" role="alert">
             <p>{error}</p>
+            {role === 'assisted' && (
+              <button
+                className="xpert-button xpert-button-quiet"
+                type="button"
+                onClick={onOpenTrustedContacts}
+              >
+                {TRUSTED_COPY.openContacts}
+              </button>
+            )}
+            {role === 'assisted' && assistedMode === 'requesting' && (
+              <button
+                className="xpert-button xpert-button-quiet"
+                type="button"
+                onClick={() => {
+                  setError(null)
+                  setAssistedMode('legacy')
+                  setStatus('idle')
+                }}
+              >
+                {TRUSTED_COPY.helpFallback}
+              </button>
+            )}
             {status === 'error' && (
               <button
                 className="xpert-button xpert-button-quiet"

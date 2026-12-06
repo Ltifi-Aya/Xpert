@@ -83,6 +83,10 @@ not valid credentials; cleanup is a separate maintenance concern.
    help requests and invitations from that relationship. It does not silently
    revoke unrelated caregiver accounts or devices.
 
+Invalid invitation codes are limited to five attempts per source address per
+15-minute window, followed by a 15-minute lockout. A successful pairing clears
+that source address's failed-attempt counter.
+
 ### Help request and screen sharing
 
 1. The assisted person chooses **Prévenir mes proches**. A native warning
@@ -93,8 +97,9 @@ not valid credentials; cleanup is a separate maintenance concern.
 3. A caregiver may accept. The server atomically allows at most one caregiver
    to accept a request and notifies the assisted device.
 4. The assisted person must still approve screen sharing through the existing
-   native confirmation dialog before `getDisplayMedia` or WebRTC signaling
-   starts. A declined or timed-out request starts no capture.
+   native confirmation dialog before display capture or any WebRTC offer,
+   answer, or ICE exchange starts. A declined or timed-out request starts no
+   capture.
 5. WebRTC continues to carry the encrypted screen stream peer-to-peer. The
    service relays only signaling data and request state. The existing numeric
    session-code flow remains available as a fallback.
@@ -113,7 +118,7 @@ shared across backend processes and is not silently treated as unlimited.
 | Stolen caregiver session | Opaque short-lived tokens, digest-only storage, authenticated WSS, explicit revocation, and no token in URLs |
 | Stolen assisted-device token | `safeStorage` encryption at rest, digest-only server storage, and immediate server-side device revocation |
 | Unauthorized help request or acceptance | Device-token and caregiver-session authorization, relationship checks, expiring requests, and transactional first-accept-wins |
-| Cross-site WebSocket or origin abuse | Explicit allowed-origin checks, TLS in production, authentication before subscription, message-size limits, and rate limits |
+| Trusted-contact WebSocket or origin abuse | Explicit allowed-origin checks, TLS in production, authentication before subscription, a 4 KiB message limit, and rate limits |
 | Screen capture without consent | Existing native confirmation remains mandatory immediately before capture; refusal never starts media |
 | Service compromise or accidental media collection | No video or audio endpoint; WebRTC remains peer-to-peer; only minimal request metadata is persisted |
 | Unavailable network or service | Show a clear French error and preserve the existing one-time session-code fallback; never claim that a request was delivered when it was not |

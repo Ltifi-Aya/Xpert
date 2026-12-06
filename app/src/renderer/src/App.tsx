@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AssistantPanel from './components/AssistantPanel'
 import CompressPanel from './components/CompressPanel'
 import GuidesPanel from './components/GuidesPanel'
-import HelpPanel from './components/HelpPanel'
+import HelpPanel, { type HelpRole } from './components/HelpPanel'
 import HomePage from './components/HomePage'
 import Logo from './components/Logo'
 import MeetingsPanel from './components/MeetingsPanel'
 import SecurityPanel from './components/SecurityPanel'
+import TrustedContactsPanel from './components/TrustedContactsPanel'
 import TranslationPanel from './components/TranslationPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
 import { formatSize } from '../../shared/format'
@@ -31,9 +32,29 @@ function readableError(error: unknown, fallback: string): string {
 function App(): React.JSX.Element {
   const [merge, setMerge] = useState<MergeStatus>({ kind: 'idle' })
   const [activeSpace, setActiveSpace] = useState<SpaceId>('home')
+  const [helpRole, setHelpRole] = useState<HelpRole>('assisted')
   const [activeTool, setActiveTool] = useState<DocumentToolId>('compress')
   const [showMergeSteps, setShowMergeSteps] = useState(false)
   const [outputError, setOutputError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const unsubscribeEvents = window.api.onTrustedEvent((event) => {
+      if (event.type === 'request_accepted') {
+        setHelpRole('assisted')
+        setActiveSpace('help')
+      } else if (event.type === 'session_ready') {
+        setHelpRole('helper')
+        setActiveSpace('help')
+      }
+    })
+    const unsubscribeOpenHelp = window.api.onTrustedOpenHelp(() => {
+      setActiveSpace('trusted-contacts')
+    })
+    return () => {
+      unsubscribeEvents()
+      unsubscribeOpenHelp()
+    }
+  }, [])
 
   const handlePickPdfs = async (): Promise<void> => {
     setOutputError(null)
@@ -112,8 +133,14 @@ function App(): React.JSX.Element {
       </header>
 
       <main className="screen">
-        <HelpPanel active={activeSpace === 'help'} />
+        <HelpPanel
+          active={activeSpace === 'help'}
+          onOpenTrustedContacts={() => setActiveSpace('trusted-contacts')}
+          role={helpRole}
+          onRoleChange={setHelpRole}
+        />
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
+        <TrustedContactsPanel active={activeSpace === 'trusted-contacts'} />
         {activeSpace === 'meetings' && <MeetingsPanel />}
         {activeSpace === 'guides' && <GuidesPanel />}
         {activeSpace === 'assistant' && <AssistantPanel onOpenAction={openAssistantAction} />}
@@ -271,6 +298,7 @@ function App(): React.JSX.Element {
         {activeSpace !== 'home' &&
           activeSpace !== 'documents' &&
           activeSpace !== 'help' &&
+          activeSpace !== 'trusted-contacts' &&
           activeSpace !== 'assistant' && (
             <section className="coming-soon" data-space={activeSpace}>
               <h1>{COMING_SOON_COPY.pageTitle}</h1>
