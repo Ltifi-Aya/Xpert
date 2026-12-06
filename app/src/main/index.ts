@@ -1,5 +1,5 @@
 import { app, BrowserWindow } from 'electron'
-import { join } from 'path'
+import { resolve, join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerDocumentHandlers } from './documents/ipc'
@@ -7,6 +7,11 @@ import { registerAssistantHandlers } from './workspaces/assistant'
 import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
 import { registerSoftwareHandlers } from './workspaces/software'
+import { registerTrustedContactsHandlers } from './workspaces/trusted-contacts'
+
+if (!app.isPackaged && process.env.XPERT_USER_DATA_DIR) {
+  app.setPath('userData', resolve(process.env.XPERT_USER_DATA_DIR))
+}
 
 function createWindow(): void {
   // Create the browser window.
@@ -46,7 +51,7 @@ function createWindow(): void {
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
   // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  electronApp.setAppUserModelId('io.github.ltifi-aya.xpert')
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -60,6 +65,7 @@ app.whenReady().then(() => {
   registerHelpHandlers()
   registerMeetingHandlers()
   registerSoftwareHandlers()
+  registerTrustedContactsHandlers()
 
   createWindow()
 

@@ -21,18 +21,14 @@ def test_consent_gates_peer_signalling() -> None:
             assert helper.receive_json() == {"type": "waiting_for_consent"}
             assert owner.receive_json() == {"type": "incoming", "name": "Camille"}
 
-            helper.send_json(
-                {"type": "signal", "signalType": "offer", "data": {"sdp": "offer"}}
-            )
+            helper.send_json({"type": "signal", "signalType": "offer", "data": {"sdp": "offer"}})
             assert helper.receive_json()["code"] == "consent_required"
 
             owner.send_json({"type": "accept"})
             assert helper.receive_json() == {"type": "accepted"}
             assert owner.receive_json() == {"type": "accepted"}
 
-            helper.send_json(
-                {"type": "signal", "signalType": "offer", "data": {"sdp": "offer"}}
-            )
+            helper.send_json({"type": "signal", "signalType": "offer", "data": {"sdp": "offer"}})
             assert owner.receive_json() == {
                 "type": "signal",
                 "signalType": "offer",

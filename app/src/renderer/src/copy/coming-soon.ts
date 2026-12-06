@@ -1,6 +1,6 @@
 import type { WorkspaceId } from './shell'
 
-export type PlannedSpaceId = Exclude<WorkspaceId, 'documents' | 'assistant'>
+export type PlannedSpaceId = Exclude<WorkspaceId, 'documents' | 'assistant' | 'trusted-contacts'>
 
 export const COMING_SOON_COPY = {
   pageTitle: 'Bientôt disponible',

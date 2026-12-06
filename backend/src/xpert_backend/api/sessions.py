@@ -189,9 +189,7 @@ async def _relay_signal(
         )
         return
     try:
-        await peer.send_json(
-            {"type": "signal", "signalType": message["signalType"], "data": data}
-        )
+        await peer.send_json({"type": "signal", "signalType": message["signalType"], "data": data})
     except (RuntimeError, WebSocketDisconnect):
         await _send_error(
             sender, "connection_lost", "La connexion avec votre proche a été interrompue."
