@@ -70,8 +70,9 @@ function backendOrigin(): URL {
     throw new TrustedContactsError('L’adresse du service Xpert est invalide.')
   }
   const localHost = ['127.0.0.1', 'localhost', '::1'].includes(url.hostname)
+  const developmentHttp = !app.isPackaged && url.protocol === 'http:' && localHost
   if (
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && localHost)) ||
+    (url.protocol !== 'https:' && !developmentHttp) ||
     url.username ||
     url.password ||
     url.pathname !== '/' ||

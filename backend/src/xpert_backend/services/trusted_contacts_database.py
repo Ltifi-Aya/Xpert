@@ -7,11 +7,15 @@ from collections.abc import AsyncIterator
 
 from fastapi import HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import Pool
 
 
 class TrustedContactsDatabase:
-    def __init__(self, url: str) -> None:
-        self.engine = create_async_engine(url, pool_pre_ping=True)
+    def __init__(self, url: str, *, poolclass: type[Pool] | None = None) -> None:
+        if poolclass is not None:
+            self.engine = create_async_engine(url, pool_pre_ping=True, poolclass=poolclass)
+        else:
+            self.engine = create_async_engine(url, pool_pre_ping=True)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def close(self) -> None:

@@ -116,16 +116,81 @@ Key decisions are documented in [`docs/decisions/`](docs/decisions/).
 | Compress PDFs: guided (iLovePDF), Maximum, Standard | ✅ Complete |
 | Convert Word to PDF (Microsoft Word, iLovePDF fallback) | ✅ Complete on Windows |
 | Translation guidance (DeepL; user uploads manually after warning) | ✅ Complete |
-| Trusted contacts (one-time pairing, help requests, caregiver notifications) | 🛠️ Implemented; PostgreSQL setup and cross-device service configuration remain |
+| Trusted contacts (one-time pairing, help requests, caregiver notifications) | 🛠️ Local development ready; production service configuration remains |
 | CI (typecheck and lint on pull requests and pushes to `main`) | ✅ Active |
 | Windows x64 installer | ✅ Built: `app/dist/xpert-0.1.0-setup.exe` (unsigned) |
 | v0.1.0 release | ⏳ Candidate prepared; manual acceptance tests and publication remain |
 
-Trusted contacts require a configured PostgreSQL database and the Alembic
-migration before the API can serve account or pairing requests. The desktop
-defaults to a loopback API; cross-device use requires an HTTPS/WSS service
-origin configured through `XPERT_BACKEND_URL`. The current Compose file does not
-yet provision PostgreSQL, and no remote service deployment is included.
+Trusted contacts use the PostgreSQL service in local Compose; the backend waits
+for its healthcheck and runs the Alembic migrations before starting. The
+development desktop allows a loopback HTTP/WebSocket service. A packaged
+production app accepts only an HTTPS/WSS origin configured through
+`XPERT_BACKEND_URL`. The Compose database uses a development-only password and
+is attached to an internal network without a published port; do not reuse that
+credential outside local development.
+
+For backend integration tests against PostgreSQL, set
+`XPERT_TEST_DATABASE_URL` to a disposable, locally reachable database named
+`xpert_test`. Set `DATABASE_URL` to the same URL and run
+`alembic upgrade head` before `pytest` in `backend/`. The test fixture checks
+that a migration has been applied and clears the trusted-contact tables before
+each test. The Compose database is intentionally not published to the host.
+
+### Test trusted contacts locally with two app profiles
+
+From the repository root, copy the example settings and start the backend and
+database:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+docker compose up --build -d
+docker compose logs -f backend
+```
+
+Wait for the backend healthcheck and the Alembic upgrade to complete. Build the
+desktop app once:
+
+```powershell
+Push-Location app
+npm.cmd run build
+Pop-Location
+```
+
+Open two PowerShell terminals. In the first, start the assisted-person profile:
+
+```powershell
+$env:XPERT_BACKEND_URL = 'http://localhost:8000'
+$env:XPERT_USER_DATA_DIR = "$env:TEMP\Xpert-assisted"
+Set-Location app
+.\node_modules\.bin\electron.cmd .
+```
+
+In the second, start a separate caregiver profile:
+
+```powershell
+$env:XPERT_BACKEND_URL = 'http://localhost:8000'
+$env:XPERT_USER_DATA_DIR = "$env:TEMP\Xpert-caregiver"
+Set-Location app
+.\node_modules\.bin\electron.cmd .
+```
+
+The separate development profiles keep the encrypted caregiver and device
+credentials, and their WebSocket connections, independent. Then:
+
+1. In the caregiver window, open **Mes proches → Comme aidant**, register, and
+   create an invitation.
+2. In the assisted window, open **Mes proches → Sur cet appareil**, enter the
+   invitation, and pair the device.
+3. In the assisted window, choose **Aide-moi → Prévenir mes proches** and
+   approve the native transmission warning.
+4. Accept the Windows notification in the caregiver window. Approve the
+   separate native screen-sharing confirmation in the assisted window.
+5. Stop sharing and verify the request ends. Also try cancelling a request and
+   revoking the device.
+
+`docker compose down` stops the services but preserves the database volume.
+Only use `docker compose down -v` when you intentionally want to erase local
+development data.
 
 ## License
 

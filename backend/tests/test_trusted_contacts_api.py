@@ -1,17 +1,50 @@
 from __future__ import annotations
 
 import hashlib
-import sqlite3
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select, update
 from starlette.websockets import WebSocketDisconnect
 
+from xpert_backend.models import (
+    CaregiverAccount,
+    CaregiverSession,
+    DeviceCredential,
+    Invitation,
+    TrustedContact,
+)
+
 PASSWORD = "correct horse battery staple"
+
+
+def _sync_database_engine(client: TestClient):
+    async_url = client.app.state.trusted_contacts_database.engine.url
+    driver_name = (
+        "postgresql+psycopg" if async_url.get_backend_name() == "postgresql" else "sqlite+pysqlite"
+    )
+    return create_engine(async_url.set(drivername=driver_name))
+
+
+def _database_scalar(client: TestClient, statement: Any) -> Any:
+    engine = _sync_database_engine(client)
+    try:
+        with engine.connect() as connection:
+            return connection.execute(statement).scalar_one()
+    finally:
+        engine.dispose()
+
+
+def _database_execute(client: TestClient, statement: Any) -> None:
+    engine = _sync_database_engine(client)
+    try:
+        with engine.begin() as connection:
+            connection.execute(statement)
+    finally:
+        engine.dispose()
 
 
 def register_caregiver(
@@ -55,21 +88,17 @@ def pair_device(
     return response.json()
 
 
-def database_file(tmp_path: Path) -> Path:
-    return tmp_path / "trusted-contacts.sqlite3"
-
-
 def test_registration_uses_argon2_and_login_errors_do_not_enumerate(
     trusted_client: TestClient,
-    tmp_path: Path,
 ) -> None:
     result = register_caregiver(trusted_client)
 
-    with sqlite3.connect(database_file(tmp_path)) as connection:
-        stored_hash = connection.execute(
-            "SELECT password_hash FROM caregiver_accounts WHERE email = ?",
-            ("helper@example.test",),
-        ).fetchone()[0]
+    stored_hash = _database_scalar(
+        trusted_client,
+        select(CaregiverAccount.password_hash).where(
+            CaregiverAccount.email == "helper@example.test"
+        ),
+    )
     assert stored_hash.startswith("$argon2id$")
     assert PASSWORD not in stored_hash
 
@@ -138,17 +167,17 @@ def test_registration_is_rate_limited_by_source_address(trusted_client: TestClie
 
 def test_session_expiry_and_logout_revoke_bearer_token(
     trusted_client: TestClient,
-    tmp_path: Path,
 ) -> None:
     registration = register_caregiver(trusted_client)
     token = registration["token"]
     token_digest = hashlib.sha256(token.encode()).hexdigest()
 
-    with sqlite3.connect(database_file(tmp_path)) as connection:
-        connection.execute(
-            "UPDATE caregiver_sessions SET expires_at = ? WHERE token_digest = ?",
-            ((datetime.now(UTC) - timedelta(seconds=1)).isoformat(), token_digest),
-        )
+    _database_execute(
+        trusted_client,
+        update(CaregiverSession)
+        .where(CaregiverSession.token_digest == token_digest)
+        .values(expires_at=datetime.now(UTC) - timedelta(seconds=1)),
+    )
     expired = trusted_client.get(
         "/trusted/auth/me",
         headers={"Authorization": f"Bearer {token}"},
@@ -176,25 +205,21 @@ def test_session_expiry_and_logout_revoke_bearer_token(
 
 def test_invitation_is_hashed_expires_and_is_single_use(
     trusted_client: TestClient,
-    tmp_path: Path,
 ) -> None:
     caregiver = register_caregiver(trusted_client)
     invitation = create_invitation(trusted_client, caregiver["token"])
     paired = pair_device(trusted_client, invitation["code"])
     assert paired["deviceToken"]
-    invitation_id = UUID(invitation["id"]).hex
-    contact_id = UUID(paired["contact"]["id"]).hex
-
-    with sqlite3.connect(database_file(tmp_path)) as connection:
-        stored_digest = connection.execute(
-            "SELECT code_digest FROM invitations WHERE id = ?",
-            (invitation_id,),
-        ).fetchone()[0]
-        device_digest = connection.execute(
-            "SELECT token_digest FROM device_credentials WHERE device_id = "
-            "(SELECT device_id FROM trusted_contacts WHERE id = ?)",
-            (contact_id,),
-        ).fetchone()[0]
+    stored_digest = _database_scalar(
+        trusted_client,
+        select(Invitation.code_digest).where(Invitation.id == UUID(invitation["id"])),
+    )
+    device_digest = _database_scalar(
+        trusted_client,
+        select(DeviceCredential.token_digest)
+        .join(TrustedContact, DeviceCredential.device_id == TrustedContact.device_id)
+        .where(TrustedContact.id == UUID(paired["contact"]["id"])),
+    )
     assert stored_digest != invitation["code"]
     assert device_digest != paired["deviceToken"]
 
@@ -208,18 +233,15 @@ def test_invitation_is_hashed_expires_and_is_single_use(
 
 def test_expired_invitation_cannot_pair_device(
     trusted_client: TestClient,
-    tmp_path: Path,
 ) -> None:
     caregiver = register_caregiver(trusted_client)
     invitation = create_invitation(trusted_client, caregiver["token"])
-    with sqlite3.connect(database_file(tmp_path)) as connection:
-        connection.execute(
-            "UPDATE invitations SET expires_at = ? WHERE id = ?",
-            (
-                (datetime.now(UTC) - timedelta(seconds=1)).isoformat(),
-                UUID(invitation["id"]).hex,
-            ),
-        )
+    _database_execute(
+        trusted_client,
+        update(Invitation)
+        .where(Invitation.id == UUID(invitation["id"]))
+        .values(expires_at=datetime.now(UTC) - timedelta(seconds=1)),
+    )
 
     response = trusted_client.post(
         "/trusted/pair",

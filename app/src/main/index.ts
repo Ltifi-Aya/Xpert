@@ -1,5 +1,5 @@
 import { app, BrowserWindow } from 'electron'
-import { join } from 'path'
+import { resolve, join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerDocumentHandlers } from './documents/ipc'
@@ -8,6 +8,10 @@ import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
 import { registerSoftwareHandlers } from './workspaces/software'
 import { registerTrustedContactsHandlers } from './workspaces/trusted-contacts'
+
+if (!app.isPackaged && process.env.XPERT_USER_DATA_DIR) {
+  app.setPath('userData', resolve(process.env.XPERT_USER_DATA_DIR))
+}
 
 function createWindow(): void {
   // Create the browser window.

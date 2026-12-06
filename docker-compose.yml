@@ -8,9 +8,16 @@ services:
       - path: ./backend/.env
         required: false
     environment:
+      DATABASE_URL: postgresql+asyncpg://xpert:xpert-local-dev-only@postgres:5432/xpert
       AI_USAGE_DB_PATH: /app/data/assistant-usage.sqlite3
     volumes:
       - assistant-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend-egress
+      - database
     healthcheck:
       test:
         - CMD
@@ -21,5 +28,29 @@ services:
       timeout: 3s
       retries: 3
 
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: xpert
+      POSTGRES_USER: xpert
+      # Local-only credential for the isolated development network.
+      POSTGRES_PASSWORD: xpert-local-dev-only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xpert -d xpert"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
 volumes:
   assistant-data:
+  postgres-data:
+
+networks:
+  backend-egress:
+  database:
+    internal: true
