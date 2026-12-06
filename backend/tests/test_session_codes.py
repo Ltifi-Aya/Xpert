@@ -32,9 +32,7 @@ def test_invalid_codes_are_rate_limited_per_client() -> None:
 
     async def scenario() -> None:
         for attempt in range(MAX_JOIN_ATTEMPTS):
-            session, error = await registry.join(
-                "000000", Mock(), "Camille", "127.0.0.1"
-            )
+            session, error = await registry.join("000000", Mock(), "Camille", "127.0.0.1")
             assert session is None
             assert error == "invalid_or_expired"
 
@@ -52,12 +50,8 @@ def test_joined_code_cannot_be_reused() -> None:
 
     async def scenario() -> None:
         session = await registry.create(owner)
-        first, error = await registry.join(
-            session.code, first_helper, "Camille", "127.0.0.1"
-        )
-        second, second_error = await registry.join(
-            session.code, Mock(), "Alex", "127.0.0.2"
-        )
+        first, error = await registry.join(session.code, first_helper, "Camille", "127.0.0.1")
+        second, second_error = await registry.join(session.code, Mock(), "Alex", "127.0.0.2")
 
         assert first is session
         assert error is None

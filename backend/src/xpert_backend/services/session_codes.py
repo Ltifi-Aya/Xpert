@@ -100,9 +100,7 @@ class SessionRegistry:
             self._sessions.pop(session.code, None)
             return session.helper
 
-    async def peer_for(
-        self, session: AssistanceSession, sender: WebSocket
-    ) -> WebSocket | None:
+    async def peer_for(self, session: AssistanceSession, sender: WebSocket) -> WebSocket | None:
         async with session.lock:
             if (
                 self._sessions.get(session.code) is not session
@@ -126,8 +124,6 @@ class SessionRegistry:
 
     def _remove_expired(self) -> None:
         now = self._clock()
-        expired = [
-            code for code, session in self._sessions.items() if session.expires_at <= now
-        ]
+        expired = [code for code, session in self._sessions.items() if session.expires_at <= now]
         for code in expired:
             self._sessions.pop(code, None)
