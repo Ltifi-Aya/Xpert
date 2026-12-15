@@ -16,6 +16,8 @@ import type {
   AssistantStatusResult
 } from '../shared/assistant'
 import type { MeetingReadiness, MeetingSetting } from '../shared/meeting-readiness'
+import { isKnownMeetingUrl } from '../shared/meetings'
+import type { ClientCity, MissionToolsData, SavedMeetingReminder } from '../shared/timezones'
 
 function isCompressionProgress(value: unknown): value is CompressionProgress {
   if (typeof value !== 'object' || value === null) {
@@ -77,6 +79,23 @@ const api = {
   checkMeetingReadiness: (): Promise<MeetingReadiness> => ipcRenderer.invoke('meeting:readiness'),
   openMeetingSetting: (setting: MeetingSetting): Promise<void> =>
     ipcRenderer.invoke('meeting:open-setting', setting),
+  getMissionToolsData: (): Promise<MissionToolsData> => ipcRenderer.invoke('timezones:get-data'),
+  saveClientCities: (clients: ClientCity[]): Promise<void> =>
+    ipcRenderer.invoke('timezones:save-clients', clients),
+  scheduleMeetingReminder: (
+    reminder: Omit<SavedMeetingReminder, 'id'>
+  ): Promise<SavedMeetingReminder> => ipcRenderer.invoke('timezones:schedule-reminder', reminder),
+  cancelMeetingReminder: (id: string): Promise<void> =>
+    ipcRenderer.invoke('timezones:cancel-reminder', id),
+  onMeetingReminder: (callback: (url: string) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, value: unknown): void => {
+      if (isKnownMeetingUrl(value)) {
+        callback(value)
+      }
+    }
+    ipcRenderer.on('meeting:reminder', listener)
+    return () => ipcRenderer.removeListener('meeting:reminder', listener)
+  },
   openSoftware: (softwareId: string): Promise<'opened' | 'not-installed' | 'cancelled'> =>
     ipcRenderer.invoke('software:open', softwareId),
   getAssistantStatus: (): Promise<AssistantStatusResult> => ipcRenderer.invoke('assistant:status'),

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MEETINGS_COPY } from '../copy/meetings'
 import { MEETING_SERVICES, parseMeetingInvitation } from '../../../shared/meetings'
+import { formatTimeInZone, getLocalTimeZone, parseMeetingTime } from '../../../shared/timezones'
 import {
   getNetworkQuality,
   type MeetingReadiness,
@@ -14,7 +15,12 @@ type ReadinessItem = {
   setting: MeetingSetting | null
 }
 
-function MeetingsPanel(): React.JSX.Element {
+interface MeetingsPanelProps {
+  reminderLink: string | null
+  reminderCheckKey: number
+}
+
+function MeetingsPanel({ reminderLink, reminderCheckKey }: MeetingsPanelProps): React.JSX.Element {
   const [invitation, setInvitation] = useState('')
   const [showSteps, setShowSteps] = useState(false)
   const [opening, setOpening] = useState(false)
@@ -28,15 +34,23 @@ function MeetingsPanel(): React.JSX.Element {
   const [readinessError, setReadinessError] = useState<string | null>(null)
   const [readinessActionError, setReadinessActionError] = useState<string | null>(null)
   const [expandedReadiness, setExpandedReadiness] = useState<string | null>(null)
+  const [schedulingReminder, setSchedulingReminder] = useState(false)
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null)
+  const [now, setNow] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const mountedRef = useRef(false)
   const match = parseMeetingInvitation(invitation)
+  const meetingTime = parseMeetingTime(invitation)
 
   useEffect(() => {
     mountedRef.current = true
+    const initialTimer = window.setTimeout(() => setNow(Date.now()), 0)
+    const clockTimer = window.setInterval(() => setNow(Date.now()), 30_000)
     return () => {
       mountedRef.current = false
+      window.clearTimeout(initialTimer)
+      window.clearInterval(clockTimer)
     }
   }, [])
 
@@ -130,7 +144,7 @@ function MeetingsPanel(): React.JSX.Element {
     }
   }
 
-  const checkReadiness = async (): Promise<void> => {
+  const checkReadiness = useCallback(async (): Promise<void> => {
     setCheckingReadiness(true)
     setReadinessError(null)
     setReadinessActionError(null)
@@ -144,7 +158,18 @@ function MeetingsPanel(): React.JSX.Element {
     } finally {
       setCheckingReadiness(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    if (reminderCheckKey === 0 || reminderLink === null) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setInvitation(reminderLink)
+      void checkReadiness()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [checkReadiness, reminderCheckKey, reminderLink])
 
   const openSetting = async (setting: MeetingSetting): Promise<void> => {
     setReadinessActionError(null)
@@ -153,6 +178,28 @@ function MeetingsPanel(): React.JSX.Element {
     } catch (error) {
       console.error(error)
       setReadinessActionError(MEETINGS_COPY.settingFailed)
+    }
+  }
+
+  const scheduleReminder = async (): Promise<void> => {
+    if (!match.url || !match.secure || !meetingTime) {
+      return
+    }
+    setSchedulingReminder(true)
+    setReminderMessage(null)
+    try {
+      await window.api.scheduleMeetingReminder({
+        startsAt: meetingTime.instant,
+        url: match.url
+      })
+      setReminderMessage(MEETINGS_COPY.meetingReminderScheduled)
+    } catch (error) {
+      console.error(error)
+      setReminderMessage(
+        error instanceof Error && error.message ? error.message : MEETINGS_COPY.readinessFailed
+      )
+    } finally {
+      setSchedulingReminder(false)
     }
   }
 
@@ -248,6 +295,17 @@ function MeetingsPanel(): React.JSX.Element {
                   : MEETINGS_COPY.notFound}
           </p>
         )}
+        {invitation.trim() &&
+          (meetingTime ? (
+            <p className="workspace-status" role="status">
+              {MEETINGS_COPY.meetingTimeConverted(
+                formatTimeInZone(meetingTime.instant, getLocalTimeZone()),
+                getLocalTimeZone()
+              )}
+            </p>
+          ) : (
+            <p className="workspace-note">{MEETINGS_COPY.timeNotRecognized}</p>
+          ))}
         <div className="workspace-actions">
           <button
             className="xpert-button"
@@ -267,6 +325,45 @@ function MeetingsPanel(): React.JSX.Element {
             {showSteps ? MEETINGS_COPY.hideSteps : MEETINGS_COPY.showMeHow}
           </button>
         </div>
+        {meetingTime && (
+          <>
+            <p className="workspace-note">{MEETINGS_COPY.reminderLinkDescription}</p>
+            <div className="workspace-actions">
+              <button
+                className="xpert-button xpert-button-quiet"
+                type="button"
+                disabled={
+                  !match.url ||
+                  !match.secure ||
+                  schedulingReminder ||
+                  meetingTime.instant <= now + 15 * 60 * 1000
+                }
+                onClick={() => void scheduleReminder()}
+              >
+                {schedulingReminder
+                  ? MEETINGS_COPY.schedulingReminder
+                  : MEETINGS_COPY.scheduleReminder}
+              </button>
+            </div>
+            {meetingTime.instant <= now + 15 * 60 * 1000 && (
+              <p className="workspace-warning">{MEETINGS_COPY.meetingReminderTooSoon}</p>
+            )}
+            {reminderMessage && (
+              <p
+                className={
+                  reminderMessage === MEETINGS_COPY.meetingReminderScheduled
+                    ? 'workspace-status'
+                    : 'workspace-error'
+                }
+                role={
+                  reminderMessage === MEETINGS_COPY.meetingReminderScheduled ? 'status' : 'alert'
+                }
+              >
+                {reminderMessage}
+              </p>
+            )}
+          </>
+        )}
         {openMessage && (
           <p className="workspace-status" role="status">
             {openMessage}

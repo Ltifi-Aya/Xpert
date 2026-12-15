@@ -156,5 +156,17 @@ export const MEETINGS_COPY = {
       'Ne redémarrez pas avant votre réunion si vous n’avez pas enregistré votre travail.'
     ]
   },
-  settingFailed: 'Impossible d’ouvrir les réglages Windows. Ouvrez-les depuis le menu Démarrer.'
+  settingFailed: 'Impossible d’ouvrir les réglages Windows. Ouvrez-les depuis le menu Démarrer.',
+  meetingTimeConverted: (localTime: string, timeZone: string): string =>
+    `Heure convertie automatiquement chez vous : ${localTime} (${timeZone}).`,
+  timeNotRecognized:
+    'L’heure n’a pas été reconnue. Collez une invitation calendrier ou un horaire ISO avec son fuseau.',
+  reminderLinkDescription:
+    'Xpert ne convertit que les heures sans ambiguïté indiquées avec un fuseau horaire (format calendrier ou ISO).',
+  scheduleReminder: 'Me le rappeler',
+  schedulingReminder: 'Programmation…',
+  meetingReminderScheduled:
+    'Le rappel Windows est programmé 15 minutes avant la réunion. Xpert doit rester ouvert.',
+  meetingReminderTooSoon:
+    'La réunion commence dans moins de 15 minutes. Un rappel 15 minutes avant ne peut plus être programmé.'
 } as const

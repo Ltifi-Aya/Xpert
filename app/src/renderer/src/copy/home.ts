@@ -6,6 +6,7 @@ export const HOME_COPY = {
   descriptions: {
     documents: 'Assembler, alléger, convertir ou traduire vos documents.',
     meetings: 'Repérer les liens d’invitation, préparer la réunion et tester vos appareils.',
+    timezones: 'Suivre l’heure de vos clients et convertir les horaires de réunion.',
     computer: 'Bientôt : mieux comprendre ce qui occupe l’espace sur votre ordinateur.',
     guides: 'Trouver des guides pas à pas pour Word, Excel, PowerPoint, Teams et Outlook.',
     assistant: 'Poser une question en français et recevoir des étapes claires et adaptées.',
@@ -14,6 +15,7 @@ export const HOME_COPY = {
   status: {
     documents: 'Prêt',
     meetings: 'Prêt',
+    timezones: 'Prêt',
     computer: 'Aperçu',
     guides: 'Prêt',
     assistant: 'Prêt',

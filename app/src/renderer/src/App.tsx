@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AssistantPanel from './components/AssistantPanel'
 import CompressPanel from './components/CompressPanel'
 import GuidesPanel from './components/GuidesPanel'
@@ -6,6 +6,7 @@ import HelpPanel from './components/HelpPanel'
 import HomePage from './components/HomePage'
 import Logo from './components/Logo'
 import MeetingsPanel from './components/MeetingsPanel'
+import TimezonesPanel from './components/TimezonesPanel'
 import SecurityPanel from './components/SecurityPanel'
 import TranslationPanel from './components/TranslationPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
@@ -34,6 +35,14 @@ function App(): React.JSX.Element {
   const [activeTool, setActiveTool] = useState<DocumentToolId>('compress')
   const [showMergeSteps, setShowMergeSteps] = useState(false)
   const [outputError, setOutputError] = useState<string | null>(null)
+  const [meetingReminder, setMeetingReminder] = useState<{ url: string; key: number } | null>(null)
+
+  useEffect(() => {
+    return window.api.onMeetingReminder((url) => {
+      setMeetingReminder((current) => ({ url, key: (current?.key ?? 0) + 1 }))
+      setActiveSpace('meetings')
+    })
+  }, [])
 
   const handlePickPdfs = async (): Promise<void> => {
     setOutputError(null)
@@ -114,7 +123,13 @@ function App(): React.JSX.Element {
       <main className="screen">
         <HelpPanel active={activeSpace === 'help'} />
         {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
-        {activeSpace === 'meetings' && <MeetingsPanel />}
+        {activeSpace === 'meetings' && (
+          <MeetingsPanel
+            reminderLink={meetingReminder?.url ?? null}
+            reminderCheckKey={meetingReminder?.key ?? 0}
+          />
+        )}
+        {activeSpace === 'timezones' && <TimezonesPanel />}
         {activeSpace === 'guides' && <GuidesPanel />}
         {activeSpace === 'assistant' && <AssistantPanel onOpenAction={openAssistantAction} />}
         {activeSpace === 'security' && <SecurityPanel />}
@@ -268,16 +283,13 @@ function App(): React.JSX.Element {
           </section>
         </div>
 
-        {activeSpace !== 'home' &&
-          activeSpace !== 'documents' &&
-          activeSpace !== 'help' &&
-          activeSpace !== 'assistant' && (
-            <section className="coming-soon" data-space={activeSpace}>
-              <h1>{COMING_SOON_COPY.pageTitle}</h1>
-              <h2>{COMING_SOON_COPY.spaces[activeSpace].title}</h2>
-              <p>{COMING_SOON_COPY.spaces[activeSpace].description}</p>
-            </section>
-          )}
+        {activeSpace === 'computer' && (
+          <section className="coming-soon" data-space={activeSpace}>
+            <h1>{COMING_SOON_COPY.pageTitle}</h1>
+            <h2>{COMING_SOON_COPY.spaces[activeSpace].title}</h2>
+            <p>{COMING_SOON_COPY.spaces[activeSpace].description}</p>
+          </section>
+        )}
       </main>
     </div>
   )
