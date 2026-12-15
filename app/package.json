@@ -11,7 +11,7 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "test:local-workspaces": "node --experimental-strip-types --test tests/local-workspaces/meetings.test.mjs tests/local-workspaces/security.test.mjs tests/local-workspaces/guides.test.mjs tests/local-workspaces/assistant.test.mjs",
+    "test:local-workspaces": "node --experimental-strip-types --test tests/local-workspaces/meetings.test.mjs tests/local-workspaces/meeting-readiness.test.mjs tests/local-workspaces/security.test.mjs tests/local-workspaces/guides.test.mjs tests/local-workspaces/assistant.test.mjs",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",

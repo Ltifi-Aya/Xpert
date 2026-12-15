@@ -483,6 +483,59 @@
   accent-color: var(--color-documents);
 }
 
+.readiness-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readiness-item {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-alt);
+}
+
+.readiness-item-ready {
+  border-left: 4px solid #39784b;
+}
+
+.readiness-item-warning {
+  border-left: 4px solid #a93c31;
+}
+
+.readiness-item-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.readiness-item-ready .readiness-item-heading > span:first-child {
+  color: #236239;
+  font-weight: 800;
+}
+
+.readiness-item-warning .readiness-item-heading > span:first-child {
+  color: #8d2f2f;
+  font-weight: 800;
+}
+
+.readiness-item-heading > span:last-child {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.readiness-item p {
+  margin: 0.4rem 0 0.75rem;
+}
+
+.readiness-item .xpert-button {
+  min-height: 44px;
+  margin: 0.3rem 0.5rem 0 0;
+}
+
 .workspace-card :focus-visible,
 .workspace-page :focus-visible {
   outline-color: #202b49;

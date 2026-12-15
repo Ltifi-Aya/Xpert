@@ -8,7 +8,7 @@ export const MEETINGS_COPY = {
   unknownLink: 'Ce lien ne ressemble pas à une vraie invitation d’un service pris en charge.',
   insecureLink: 'Le lien utilise HTTP au lieu de HTTPS. Ne l’ouvrez pas sans l’avoir vérifié.',
   foundService: (service: string): string => `Service détecté : ${service}`,
-  doItForMe: 'Fais-le pour moi',
+  doItForMe: 'Rejoindre ma réunion',
   showMeHow: 'Montre-moi comment',
   opening: 'Ouverture de la réunion…',
   opened: 'La réunion s’ouvre dans votre navigateur. La connexion se fait avec le service choisi.',
@@ -99,5 +99,62 @@ export const MEETINGS_COPY = {
   microphoneLabel: 'Niveau du micro',
   deviceUnavailable:
     'Impossible d’accéder au micro ou à la caméra. Vérifiez les autorisations de l’application et qu’aucune autre application ne les utilise.',
-  localOnly: 'Le test reste sur cet appareil. Rien n’est enregistré ni envoyé.'
+  localOnly: 'Le test reste sur cet appareil. Rien n’est enregistré ni envoyé.',
+  readinessTitle: 'Êtes-vous prêt pour votre réunion ?',
+  readinessDescription:
+    'Xpert vérifie la présence des appareils et des informations locales de Windows, sans modifier de réglage. Le test du micro et de la caméra ci-dessous vérifie leur fonctionnement.',
+  checkReadiness: 'Je suis prêt ?',
+  checkingReadiness: 'Vérification en cours…',
+  readinessFailed:
+    'La vérification a échoué. Vérifiez que Windows fonctionne correctement, puis réessayez.',
+  readinessPass: 'Tout semble prêt.',
+  readinessItems: {
+    internet: 'Connexion Internet',
+    microphone: 'Microphone détecté',
+    camera: 'Caméra détectée',
+    battery: 'Batterie et chargeur',
+    update: 'Redémarrage Windows Update'
+  },
+  readinessOk: 'Prêt',
+  readinessWarning: 'À vérifier',
+  networkQuality: {
+    good: 'Qualité estimée bonne',
+    fair: 'Qualité estimée moyenne',
+    poor: 'Connexion lente',
+    offline: 'Aucune connexion Internet détectée',
+    unknown: 'Qualité de la connexion inconnue'
+  },
+  networkSpeed: (speed: number): string => `Vitesse de liaison détectée : ${speed} Mbit/s`,
+  noMicrophone: 'Aucun microphone actif n’a été détecté par Windows.',
+  noCamera: 'Aucune caméra active n’a été détectée par Windows.',
+  batteryStatus: (percent: number): string => `Batterie à ${percent} %`,
+  noBattery: 'Aucune batterie détectée (ordinateur probablement branché au secteur).',
+  charging: 'Chargeur branché',
+  notCharging: 'Chargeur non détecté. Branchez-le avant la réunion.',
+  chargingUnknown: 'État du chargeur inconnu.',
+  pendingRestart: 'Un redémarrage Windows Update est en attente.',
+  noPendingRestart: 'Aucun redémarrage Windows Update en attente.',
+  openSettings: 'Fais-le pour moi',
+  showReadinessSteps: 'Montre-moi comment',
+  hideReadinessSteps: 'Masquer les étapes',
+  readinessSteps: {
+    internet: [
+      'Vérifiez le Wi-Fi ou branchez le câble réseau.',
+      'Ouvrez une page web que vous connaissez pour confirmer l’accès à Internet.'
+    ],
+    microphone: [
+      'Branchez ou allumez votre micro.',
+      'Dans les réglages Windows, autorisez l’accès au microphone pour les applications.'
+    ],
+    camera: [
+      'Branchez ou ouvrez le cache de votre caméra.',
+      'Dans les réglages Windows, autorisez l’accès à la caméra pour les applications.'
+    ],
+    battery: ['Branchez le chargeur avant de rejoindre la réunion.'],
+    update: [
+      'Dans Windows Update, choisissez une heure de redémarrage ou les heures d’activité.',
+      'Ne redémarrez pas avant votre réunion si vous n’avez pas enregistré votre travail.'
+    ]
+  },
+  settingFailed: 'Impossible d’ouvrir les réglages Windows. Ouvrez-les depuis le menu Démarrer.'
 } as const

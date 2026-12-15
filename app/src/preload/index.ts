@@ -15,6 +15,7 @@ import type {
   AssistantRequest,
   AssistantStatusResult
 } from '../shared/assistant'
+import type { MeetingReadiness, MeetingSetting } from '../shared/meeting-readiness'
 
 function isCompressionProgress(value: unknown): value is CompressionProgress {
   if (typeof value !== 'object' || value === null) {
@@ -73,6 +74,9 @@ const api = {
   confirmScreenShare: (helperName: string): Promise<boolean> =>
     ipcRenderer.invoke('help:confirm-screen-share', helperName),
   openMeeting: (url: string): Promise<boolean> => ipcRenderer.invoke('meeting:open', url),
+  checkMeetingReadiness: (): Promise<MeetingReadiness> => ipcRenderer.invoke('meeting:readiness'),
+  openMeetingSetting: (setting: MeetingSetting): Promise<void> =>
+    ipcRenderer.invoke('meeting:open-setting', setting),
   openSoftware: (softwareId: string): Promise<'opened' | 'not-installed' | 'cancelled'> =>
     ipcRenderer.invoke('software:open', softwareId),
   getAssistantStatus: (): Promise<AssistantStatusResult> => ipcRenderer.invoke('assistant:status'),

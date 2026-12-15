@@ -6,6 +6,7 @@ import { registerDocumentHandlers } from './documents/ipc'
 import { registerAssistantHandlers } from './workspaces/assistant'
 import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
+import { registerMeetingReadinessHandlers } from './workspaces/meeting-readiness'
 import { registerSoftwareHandlers } from './workspaces/software'
 
 function createWindow(): void {
@@ -59,6 +60,7 @@ app.whenReady().then(() => {
   registerAssistantHandlers()
   registerHelpHandlers()
   registerMeetingHandlers()
+  registerMeetingReadinessHandlers()
   registerSoftwareHandlers()
 
   createWindow()
