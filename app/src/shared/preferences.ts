@@ -17,6 +17,7 @@ export function isUserPreferences(value: unknown): value is UserPreferences {
     return false
   }
   const record = value as Record<string, unknown>
+  const keys = Object.keys(record).sort()
   const hasControlCharacter =
     typeof record.firstName === 'string' &&
     Array.from(record.firstName).some((character) => {
@@ -24,6 +25,10 @@ export function isUserPreferences(value: unknown): value is UserPreferences {
       return code < 32 || code === 127
     })
   return (
+    keys.length === 3 &&
+    keys[0] === 'firstName' &&
+    keys[1] === 'onboardingComplete' &&
+    keys[2] === 'textSize' &&
     typeof record.firstName === 'string' &&
     record.firstName.length <= 60 &&
     !hasControlCharacter &&

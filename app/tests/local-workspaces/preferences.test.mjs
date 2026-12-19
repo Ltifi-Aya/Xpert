@@ -16,4 +16,5 @@ test('preferences reject invalid sizes, names, and completion values', () => {
   assert.equal(isUserPreferences({ ...DEFAULT_USER_PREFERENCES, firstName: 'A'.repeat(61) }), false)
   assert.equal(isUserPreferences({ ...DEFAULT_USER_PREFERENCES, firstName: 'A\nB' }), false)
   assert.equal(isUserPreferences({ ...DEFAULT_USER_PREFERENCES, onboardingComplete: 1 }), false)
+  assert.equal(isUserPreferences({ ...DEFAULT_USER_PREFERENCES, name: 'not collected' }), false)
 })

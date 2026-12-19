@@ -10,6 +10,7 @@ import { registerMeetingReadinessHandlers } from './workspaces/meeting-readiness
 import { registerTimeZoneHandlers } from './workspaces/timezones'
 import { registerSoftwareHandlers } from './workspaces/software'
 import { registerPreferenceHandlers } from './workspaces/preferences'
+import { registerFeedbackHandlers } from './workspaces/feedback'
 
 function createWindow(): void {
   // Create the browser window.
@@ -66,6 +67,7 @@ app.whenReady().then(async () => {
   await registerTimeZoneHandlers()
   registerSoftwareHandlers()
   registerPreferenceHandlers()
+  registerFeedbackHandlers()
 
   createWindow()
 

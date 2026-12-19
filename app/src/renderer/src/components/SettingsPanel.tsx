@@ -16,13 +16,14 @@ function SettingsPanel({ preferences, onSave, onReview }: SettingsPanelProps): R
   const [showHelp, setShowHelp] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const save = async (): Promise<void> => {
+  const save = async (): Promise<boolean> => {
     setSaving(true)
     setSaved(false)
     setError(null)
     try {
       await onSave({ firstName, textSize, onboardingComplete: preferences.onboardingComplete })
       setSaved(true)
+      return true
     } catch (saveError) {
       console.error(saveError)
       setError(
@@ -30,8 +31,15 @@ function SettingsPanel({ preferences, onSave, onReview }: SettingsPanelProps): R
           ? saveError.message
           : SETTINGS_COPY.saveError
       )
+      return false
     } finally {
       setSaving(false)
+    }
+  }
+
+  const review = async (): Promise<void> => {
+    if (await save()) {
+      onReview()
     }
   }
 
@@ -75,7 +83,12 @@ function SettingsPanel({ preferences, onSave, onReview }: SettingsPanelProps): R
           >
             {saving ? 'Enregistrement…' : SETTINGS_COPY.save}
           </button>
-          <button type="button" className="xpert-button xpert-button-quiet" onClick={onReview}>
+          <button
+            type="button"
+            className="xpert-button xpert-button-quiet"
+            onClick={() => void review()}
+            disabled={saving}
+          >
             {SETTINGS_COPY.replay}
           </button>
           <button

@@ -12,7 +12,9 @@ import TranslationPanel from './components/TranslationPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
 import Onboarding from './components/Onboarding'
 import SettingsPanel from './components/SettingsPanel'
+import FeedbackWidget from './components/FeedbackWidget'
 import { formatSize } from '../../shared/format'
+import type { FeedbackScreen } from '../../shared/feedback'
 import type { UserPreferences } from '../../shared/preferences'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 import { DOCUMENTS_COPY, DOCUMENT_TOOLS, type DocumentToolId } from './copy/documents'
@@ -180,6 +182,12 @@ function App(): React.JSX.Element {
 
   const mergeFiles = merge.kind === 'ready' || merge.kind === 'merging' ? merge.files : []
   const canMerge = mergeFiles.length >= MERGE_LIMITS.minFiles
+  const feedbackScreen: FeedbackScreen =
+    preferencesStatus.kind === 'loading' || onboardingActive
+      ? 'onboarding'
+      : preferencesStatus.kind === 'failed'
+        ? 'settings'
+        : activeSpace
 
   if (preferencesStatus.kind === 'loading') {
     return (
@@ -187,6 +195,7 @@ function App(): React.JSX.Element {
         <main className="screen">
           <p role="status">Chargement de Xpert…</p>
         </main>
+        <FeedbackWidget screen={feedbackScreen} />
       </div>
     )
   }
@@ -205,6 +214,7 @@ function App(): React.JSX.Element {
             </button>
           </section>
         </main>
+        <FeedbackWidget screen={feedbackScreen} />
       </div>
     )
   }
@@ -218,6 +228,7 @@ function App(): React.JSX.Element {
             onComplete={completeOnboarding}
           />
         </main>
+        <FeedbackWidget screen={feedbackScreen} />
       </div>
     )
   }
@@ -429,6 +440,7 @@ function App(): React.JSX.Element {
           </section>
         )}
       </main>
+      <FeedbackWidget screen={feedbackScreen} />
     </div>
   )
 }
