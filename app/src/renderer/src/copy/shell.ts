@@ -6,7 +6,8 @@ export const SPACE_NAVIGATION = [
   { id: 'computer', label: 'Ordinateur' },
   { id: 'guides', label: 'Guides' },
   { id: 'assistant', label: 'Assistant IA' },
-  { id: 'security', label: 'Sécurité' }
+  { id: 'security', label: 'Sécurité' },
+  { id: 'settings', label: 'Réglages' }
 ] as const
 
 export type WorkspaceId = Exclude<(typeof SPACE_NAVIGATION)[number]['id'], 'home'>

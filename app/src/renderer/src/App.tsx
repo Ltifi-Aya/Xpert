@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AssistantPanel from './components/AssistantPanel'
 import CompressPanel from './components/CompressPanel'
 import GuidesPanel from './components/GuidesPanel'
@@ -10,7 +10,10 @@ import TimezonesPanel from './components/TimezonesPanel'
 import SecurityPanel from './components/SecurityPanel'
 import TranslationPanel from './components/TranslationPanel'
 import WordToPdfPanel from './components/WordToPdfPanel'
+import Onboarding from './components/Onboarding'
+import SettingsPanel from './components/SettingsPanel'
 import { formatSize } from '../../shared/format'
+import type { UserPreferences } from '../../shared/preferences'
 import { MERGE_LIMITS, type ChosenDocument, type MergedDocument } from '../../shared/types'
 import { DOCUMENTS_COPY, DOCUMENT_TOOLS, type DocumentToolId } from './copy/documents'
 import { COMING_SOON_COPY } from './copy/coming-soon'
@@ -25,6 +28,11 @@ type MergeStatus =
   | { kind: 'done'; result: MergedDocument }
   | { kind: 'failed'; message: string }
 
+type PreferencesStatus =
+  | { kind: 'loading' }
+  | { kind: 'ready'; preferences: UserPreferences; version: string }
+  | { kind: 'failed'; message: string }
+
 function readableError(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback
 }
@@ -36,13 +44,87 @@ function App(): React.JSX.Element {
   const [showMergeSteps, setShowMergeSteps] = useState(false)
   const [outputError, setOutputError] = useState<string | null>(null)
   const [meetingReminder, setMeetingReminder] = useState<{ url: string; key: number } | null>(null)
+  const [preferencesStatus, setPreferencesStatus] = useState<PreferencesStatus>({
+    kind: 'loading'
+  })
+  const [onboardingActive, setOnboardingActive] = useState(false)
+  const [onboardingReturnSpace, setOnboardingReturnSpace] = useState<SpaceId>('home')
+
+  const loadPreferences = useCallback(async (): Promise<void> => {
+    try {
+      const { preferences, version } = await window.api.getUserPreferences()
+      setPreferencesStatus({ kind: 'ready', preferences, version })
+      if (!preferences.onboardingComplete) {
+        setOnboardingReturnSpace('home')
+        setOnboardingActive(true)
+      }
+    } catch (error) {
+      console.error(error)
+      setPreferencesStatus({
+        kind: 'failed',
+        message: readableError(
+          error,
+          'Xpert n’a pas pu lire vos réglages locaux. Vérifiez les permissions du dossier de l’application.'
+        )
+      })
+    }
+  }, [])
 
   useEffect(() => {
-    return window.api.onMeetingReminder((url) => {
+    let active = true
+    void window.api
+      .getUserPreferences()
+      .then(({ preferences, version }) => {
+        if (!active) {
+          return
+        }
+        setPreferencesStatus({ kind: 'ready', preferences, version })
+        if (!preferences.onboardingComplete) {
+          setOnboardingReturnSpace('home')
+          setOnboardingActive(true)
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return
+        }
+        console.error(error)
+        setPreferencesStatus({
+          kind: 'failed',
+          message: readableError(
+            error,
+            'Xpert n’a pas pu lire vos réglages locaux. Vérifiez les permissions du dossier de l’application.'
+          )
+        })
+      })
+    const unsubscribe = window.api.onMeetingReminder((url) => {
       setMeetingReminder((current) => ({ url, key: (current?.key ?? 0) + 1 }))
       setActiveSpace('meetings')
     })
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
+
+  useEffect(() => {
+    if (preferencesStatus.kind === 'ready') {
+      document.documentElement.dataset.textSize = preferencesStatus.preferences.textSize
+    }
+  }, [preferencesStatus])
+
+  const savePreferences = async (preferences: UserPreferences): Promise<void> => {
+    const savedPreferences = await window.api.saveUserPreferences(preferences)
+    setPreferencesStatus((current) =>
+      current.kind === 'ready' ? { ...current, preferences: savedPreferences } : current
+    )
+  }
+
+  const completeOnboarding = async (preferences: UserPreferences): Promise<void> => {
+    await savePreferences(preferences)
+    setOnboardingActive(false)
+    setActiveSpace(onboardingReturnSpace)
+  }
 
   const handlePickPdfs = async (): Promise<void> => {
     setOutputError(null)
@@ -99,6 +181,47 @@ function App(): React.JSX.Element {
   const mergeFiles = merge.kind === 'ready' || merge.kind === 'merging' ? merge.files : []
   const canMerge = mergeFiles.length >= MERGE_LIMITS.minFiles
 
+  if (preferencesStatus.kind === 'loading') {
+    return (
+      <div className="app-shell">
+        <main className="screen">
+          <p role="status">Chargement de Xpert…</p>
+        </main>
+      </div>
+    )
+  }
+
+  if (preferencesStatus.kind === 'failed') {
+    return (
+      <div className="app-shell">
+        <main className="screen">
+          <section className="workspace-card" aria-labelledby="preferences-error-title">
+            <h1 id="preferences-error-title">Réglages indisponibles</h1>
+            <p className="workspace-error" role="alert">
+              {preferencesStatus.message}
+            </p>
+            <button type="button" className="xpert-button" onClick={() => void loadPreferences()}>
+              Réessayer
+            </button>
+          </section>
+        </main>
+      </div>
+    )
+  }
+
+  if (onboardingActive) {
+    return (
+      <div className="app-shell">
+        <main className="screen">
+          <Onboarding
+            initialPreferences={preferencesStatus.preferences}
+            onComplete={completeOnboarding}
+          />
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -122,7 +245,22 @@ function App(): React.JSX.Element {
 
       <main className="screen">
         <HelpPanel active={activeSpace === 'help'} />
-        {activeSpace === 'home' && <HomePage onNavigate={setActiveSpace} />}
+        {activeSpace === 'home' && (
+          <HomePage
+            onNavigate={setActiveSpace}
+            firstName={preferencesStatus.preferences.firstName}
+          />
+        )}
+        {activeSpace === 'settings' && (
+          <SettingsPanel
+            preferences={preferencesStatus.preferences}
+            onSave={savePreferences}
+            onReview={() => {
+              setOnboardingReturnSpace('settings')
+              setOnboardingActive(true)
+            }}
+          />
+        )}
         {activeSpace === 'meetings' && (
           <MeetingsPanel
             reminderLink={meetingReminder?.url ?? null}

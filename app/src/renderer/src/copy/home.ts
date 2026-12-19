@@ -10,7 +10,8 @@ export const HOME_COPY = {
     computer: 'Bientôt : mieux comprendre ce qui occupe l’espace sur votre ordinateur.',
     guides: 'Trouver des guides pas à pas pour Word, Excel, PowerPoint, Teams et Outlook.',
     assistant: 'Poser une question en français et recevoir des étapes claires et adaptées.',
-    security: 'Vérifier des liens et mots de passe localement et découvrir des conseils pratiques.'
+    security: 'Vérifier des liens et mots de passe localement et découvrir des conseils pratiques.',
+    settings: 'Modifier votre prénom et la taille du texte, ou revoir la présentation.'
   } satisfies Record<WorkspaceId, string>,
   status: {
     documents: 'Prêt',
@@ -19,7 +20,8 @@ export const HOME_COPY = {
     computer: 'Aperçu',
     guides: 'Prêt',
     assistant: 'Prêt',
-    security: 'Prêt'
+    security: 'Prêt',
+    settings: 'Réglages'
   } satisfies Record<WorkspaceId, string>,
   tipTitle: 'Astuce du jour',
   nextTip: 'Astuce suivante',

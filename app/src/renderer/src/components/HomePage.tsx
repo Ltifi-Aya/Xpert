@@ -4,9 +4,10 @@ import { SPACE_NAVIGATION, type WorkspaceId } from '../copy/shell'
 
 interface HomePageProps {
   onNavigate: (space: WorkspaceId) => void
+  firstName: string
 }
 
-function HomePage({ onNavigate }: HomePageProps): React.JSX.Element {
+function HomePage({ onNavigate, firstName }: HomePageProps): React.JSX.Element {
   const [tipIndex, setTipIndex] = useState(0)
 
   const spaces = SPACE_NAVIGATION.filter((space) => space.id !== 'home')
@@ -14,7 +15,7 @@ function HomePage({ onNavigate }: HomePageProps): React.JSX.Element {
   return (
     <div className="home-page">
       <header className="screen-heading home-heading">
-        <h1>{HOME_COPY.greeting}</h1>
+        <h1>{firstName ? `Bonjour, ${firstName}` : HOME_COPY.greeting}</h1>
         <p>{HOME_COPY.prompt}</p>
       </header>
 

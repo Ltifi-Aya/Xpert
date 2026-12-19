@@ -18,6 +18,7 @@ import type {
 import type { MeetingReadiness, MeetingSetting } from '../shared/meeting-readiness'
 import { isKnownMeetingUrl } from '../shared/meetings'
 import type { ClientCity, MissionToolsData, SavedMeetingReminder } from '../shared/timezones'
+import type { UserPreferences } from '../shared/preferences'
 
 function isCompressionProgress(value: unknown): value is CompressionProgress {
   if (typeof value !== 'object' || value === null) {
@@ -100,7 +101,11 @@ const api = {
     ipcRenderer.invoke('software:open', softwareId),
   getAssistantStatus: (): Promise<AssistantStatusResult> => ipcRenderer.invoke('assistant:status'),
   askAssistant: (request: AssistantRequest): Promise<AssistantAnswerResult> =>
-    ipcRenderer.invoke('assistant:ask', request)
+    ipcRenderer.invoke('assistant:ask', request),
+  getUserPreferences: (): Promise<{ preferences: UserPreferences; version: string }> =>
+    ipcRenderer.invoke('preferences:get'),
+  saveUserPreferences: (preferences: UserPreferences): Promise<UserPreferences> =>
+    ipcRenderer.invoke('preferences:save', preferences)
 }
 
 export type XpertApi = typeof api
