@@ -12,3 +12,10 @@
 - NAT / STUN / TURN: home routers hide computers behind one public address. STUN lets each computer discover its public address. When a direct connection is impossible, a TURN server relays the encrypted traffic.
 - Why the server can't see the video: WebRTC encrypts the media end to end between the two computers.
 - Lesson: Docker was missing on my PC, so the backend could not be tested in containers until I installed Docker Desktop.
+
+## Onboarding, feedback and CI security
+
+- Data minimization: feedback is anonymous (no name, no file, no screenshot) and the server refuses it without explicit consent.
+- Gitleaks scans every pull request for secrets; the tool version is pinned so that CI results stay reproducible.
+- Lesson: never merge before the CI has started and turned green. "No checks reported" means the checks were not running yet, not that they passed.
+- Lesson: GitHub counts a commit on the day it was created, not the day it was merged.
