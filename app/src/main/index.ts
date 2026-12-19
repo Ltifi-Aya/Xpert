@@ -6,6 +6,8 @@ import { registerDocumentHandlers } from './documents/ipc'
 import { registerAssistantHandlers } from './workspaces/assistant'
 import { registerHelpHandlers } from './help/ipc'
 import { registerMeetingHandlers } from './workspaces/meetings'
+import { registerMeetingReadinessHandlers } from './workspaces/meeting-readiness'
+import { registerTimeZoneHandlers } from './workspaces/timezones'
 import { registerSoftwareHandlers } from './workspaces/software'
 
 function createWindow(): void {
@@ -44,7 +46,7 @@ function createWindow(): void {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
 
@@ -59,6 +61,8 @@ app.whenReady().then(() => {
   registerAssistantHandlers()
   registerHelpHandlers()
   registerMeetingHandlers()
+  registerMeetingReadinessHandlers()
+  await registerTimeZoneHandlers()
   registerSoftwareHandlers()
 
   createWindow()

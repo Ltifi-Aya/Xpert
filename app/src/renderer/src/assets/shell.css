@@ -483,6 +483,149 @@
   accent-color: var(--color-documents);
 }
 
+.readiness-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readiness-item {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-alt);
+}
+
+.readiness-item-ready {
+  border-left: 4px solid #39784b;
+}
+
+.readiness-item-warning {
+  border-left: 4px solid #a93c31;
+}
+
+.readiness-item-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.readiness-item-ready .readiness-item-heading > span:first-child {
+  color: #236239;
+  font-weight: 800;
+}
+
+.readiness-item-warning .readiness-item-heading > span:first-child {
+  color: #8d2f2f;
+  font-weight: 800;
+}
+
+.readiness-item-heading > span:last-child {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.readiness-item p {
+  margin: 0.4rem 0 0.75rem;
+}
+
+.readiness-item .xpert-button {
+  min-height: 44px;
+  margin: 0.3rem 0.5rem 0 0;
+}
+
+.timezone-city-form,
+.timezone-convert-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  max-width: 42rem;
+}
+
+.timezone-city-form .xpert-button,
+.timezone-convert-form .xpert-button {
+  margin-top: 0.75rem;
+}
+
+.client-city-list,
+.timezone-reminder-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-city-card,
+.timezone-reminder-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-alt);
+}
+
+.client-city-card h3 {
+  margin: 0;
+}
+
+.client-city-card p,
+.timezone-reminder-list p {
+  margin: 0.25rem 0;
+}
+
+.client-city-clock {
+  color: var(--color-text) !important;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.client-daylight {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.timezone-date-time {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.timezone-date-time input {
+  min-width: 0;
+}
+
+.timezone-conversion-result {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-left: 4px solid var(--color-documents);
+  border-radius: 0.5rem;
+  background: #e6f1e8;
+}
+
+.timezone-conversion-result p {
+  margin: 0.35rem 0 0;
+}
+
+.timezone-conversion-result p:first-of-type {
+  color: var(--color-text) !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 .workspace-card :focus-visible,
 .workspace-page :focus-visible {
   outline-color: #202b49;
@@ -723,6 +866,16 @@
 
   .document-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .timezone-date-time {
+    grid-template-columns: 1fr;
+  }
+
+  .client-city-card,
+  .timezone-reminder-list li {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .tool-list {

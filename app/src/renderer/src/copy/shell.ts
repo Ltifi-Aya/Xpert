@@ -2,6 +2,7 @@ export const SPACE_NAVIGATION = [
   { id: 'home', label: 'Accueil' },
   { id: 'documents', label: 'Documents' },
   { id: 'meetings', label: 'Réunions' },
+  { id: 'timezones', label: 'Fuseaux horaires' },
   { id: 'computer', label: 'Ordinateur' },
   { id: 'guides', label: 'Guides' },
   { id: 'assistant', label: 'Assistant IA' },

@@ -1,8 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MEETINGS_COPY } from '../copy/meetings'
 import { MEETING_SERVICES, parseMeetingInvitation } from '../../../shared/meetings'
+import { formatTimeInZone, getLocalTimeZone, parseMeetingTime } from '../../../shared/timezones'
+import {
+  getNetworkQuality,
+  type MeetingReadiness,
+  type MeetingSetting
+} from '../../../shared/meeting-readiness'
 
-function MeetingsPanel(): React.JSX.Element {
+type ReadinessItem = {
+  id: 'internet' | 'microphone' | 'camera' | 'battery' | 'update'
+  ready: boolean
+  detail: string
+  setting: MeetingSetting | null
+}
+
+interface MeetingsPanelProps {
+  reminderLink: string | null
+  reminderCheckKey: number
+}
+
+function MeetingsPanel({ reminderLink, reminderCheckKey }: MeetingsPanelProps): React.JSX.Element {
   const [invitation, setInvitation] = useState('')
   const [showSteps, setShowSteps] = useState(false)
   const [opening, setOpening] = useState(false)
@@ -11,15 +29,28 @@ function MeetingsPanel(): React.JSX.Element {
   const [deviceError, setDeviceError] = useState<string | null>(null)
   const [deviceStarting, setDeviceStarting] = useState(false)
   const [microphoneLevel, setMicrophoneLevel] = useState(0)
+  const [readiness, setReadiness] = useState<MeetingReadiness | null>(null)
+  const [checkingReadiness, setCheckingReadiness] = useState(false)
+  const [readinessError, setReadinessError] = useState<string | null>(null)
+  const [readinessActionError, setReadinessActionError] = useState<string | null>(null)
+  const [expandedReadiness, setExpandedReadiness] = useState<string | null>(null)
+  const [schedulingReminder, setSchedulingReminder] = useState(false)
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null)
+  const [now, setNow] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const mountedRef = useRef(false)
   const match = parseMeetingInvitation(invitation)
+  const meetingTime = parseMeetingTime(invitation)
 
   useEffect(() => {
     mountedRef.current = true
+    const initialTimer = window.setTimeout(() => setNow(Date.now()), 0)
+    const clockTimer = window.setInterval(() => setNow(Date.now()), 30_000)
     return () => {
       mountedRef.current = false
+      window.clearTimeout(initialTimer)
+      window.clearInterval(clockTimer)
     }
   }, [])
 
@@ -113,6 +144,121 @@ function MeetingsPanel(): React.JSX.Element {
     }
   }
 
+  const checkReadiness = useCallback(async (): Promise<void> => {
+    setCheckingReadiness(true)
+    setReadinessError(null)
+    setReadinessActionError(null)
+    try {
+      setReadiness(await window.api.checkMeetingReadiness())
+    } catch (error) {
+      console.error(error)
+      setReadinessError(
+        error instanceof Error && error.message ? error.message : MEETINGS_COPY.readinessFailed
+      )
+    } finally {
+      setCheckingReadiness(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (reminderCheckKey === 0 || reminderLink === null) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setInvitation(reminderLink)
+      void checkReadiness()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [checkReadiness, reminderCheckKey, reminderLink])
+
+  const openSetting = async (setting: MeetingSetting): Promise<void> => {
+    setReadinessActionError(null)
+    try {
+      await window.api.openMeetingSetting(setting)
+    } catch (error) {
+      console.error(error)
+      setReadinessActionError(MEETINGS_COPY.settingFailed)
+    }
+  }
+
+  const scheduleReminder = async (): Promise<void> => {
+    if (!match.url || !match.secure || !meetingTime) {
+      return
+    }
+    setSchedulingReminder(true)
+    setReminderMessage(null)
+    try {
+      await window.api.scheduleMeetingReminder({
+        startsAt: meetingTime.instant,
+        url: match.url
+      })
+      setReminderMessage(MEETINGS_COPY.meetingReminderScheduled)
+    } catch (error) {
+      console.error(error)
+      setReminderMessage(
+        error instanceof Error && error.message ? error.message : MEETINGS_COPY.readinessFailed
+      )
+    } finally {
+      setSchedulingReminder(false)
+    }
+  }
+
+  const readinessItems: ReadinessItem[] = readiness
+    ? [
+        {
+          id: 'internet',
+          ready:
+            getNetworkQuality(readiness.internetAvailable, readiness.networkSpeedMbps) === 'good' ||
+            getNetworkQuality(readiness.internetAvailable, readiness.networkSpeedMbps) === 'fair',
+          detail: `${MEETINGS_COPY.networkQuality[getNetworkQuality(readiness.internetAvailable, readiness.networkSpeedMbps)]}${readiness.networkSpeedMbps === null ? '' : ` — ${MEETINGS_COPY.networkSpeed(readiness.networkSpeedMbps)}`}`,
+          setting: 'network'
+        },
+        {
+          id: 'microphone',
+          ready: readiness.microphoneAvailable,
+          detail: readiness.microphoneAvailable
+            ? MEETINGS_COPY.readinessOk
+            : MEETINGS_COPY.noMicrophone,
+          setting: 'microphone'
+        },
+        {
+          id: 'camera',
+          ready: readiness.cameraAvailable,
+          detail: readiness.cameraAvailable ? MEETINGS_COPY.readinessOk : MEETINGS_COPY.noCamera,
+          setting: 'camera'
+        },
+        {
+          id: 'battery',
+          ready:
+            !readiness.batteryPresent ||
+            (readiness.batteryPercent !== null &&
+              readiness.batteryPercent > 20 &&
+              readiness.charging === true),
+          detail: !readiness.batteryPresent
+            ? MEETINGS_COPY.noBattery
+            : [
+                readiness.batteryPercent === null
+                  ? MEETINGS_COPY.chargingUnknown
+                  : MEETINGS_COPY.batteryStatus(readiness.batteryPercent),
+                readiness.charging === true
+                  ? MEETINGS_COPY.charging
+                  : readiness.charging === false
+                    ? MEETINGS_COPY.notCharging
+                    : MEETINGS_COPY.chargingUnknown
+              ].join(' — '),
+          setting: 'power'
+        },
+        {
+          id: 'update',
+          ready: !readiness.updateRestartPending,
+          detail: readiness.updateRestartPending
+            ? MEETINGS_COPY.pendingRestart
+            : MEETINGS_COPY.noPendingRestart,
+          setting: 'update'
+        }
+      ]
+    : []
+
   return (
     <section className="workspace-page meetings-page">
       <header className="screen-heading">
@@ -149,6 +295,17 @@ function MeetingsPanel(): React.JSX.Element {
                   : MEETINGS_COPY.notFound}
           </p>
         )}
+        {invitation.trim() &&
+          (meetingTime ? (
+            <p className="workspace-status" role="status">
+              {MEETINGS_COPY.meetingTimeConverted(
+                formatTimeInZone(meetingTime.instant, getLocalTimeZone()),
+                getLocalTimeZone()
+              )}
+            </p>
+          ) : (
+            <p className="workspace-note">{MEETINGS_COPY.timeNotRecognized}</p>
+          ))}
         <div className="workspace-actions">
           <button
             className="xpert-button"
@@ -168,6 +325,45 @@ function MeetingsPanel(): React.JSX.Element {
             {showSteps ? MEETINGS_COPY.hideSteps : MEETINGS_COPY.showMeHow}
           </button>
         </div>
+        {meetingTime && (
+          <>
+            <p className="workspace-note">{MEETINGS_COPY.reminderLinkDescription}</p>
+            <div className="workspace-actions">
+              <button
+                className="xpert-button xpert-button-quiet"
+                type="button"
+                disabled={
+                  !match.url ||
+                  !match.secure ||
+                  schedulingReminder ||
+                  meetingTime.instant <= now + 15 * 60 * 1000
+                }
+                onClick={() => void scheduleReminder()}
+              >
+                {schedulingReminder
+                  ? MEETINGS_COPY.schedulingReminder
+                  : MEETINGS_COPY.scheduleReminder}
+              </button>
+            </div>
+            {meetingTime.instant <= now + 15 * 60 * 1000 && (
+              <p className="workspace-warning">{MEETINGS_COPY.meetingReminderTooSoon}</p>
+            )}
+            {reminderMessage && (
+              <p
+                className={
+                  reminderMessage === MEETINGS_COPY.meetingReminderScheduled
+                    ? 'workspace-status'
+                    : 'workspace-error'
+                }
+                role={
+                  reminderMessage === MEETINGS_COPY.meetingReminderScheduled ? 'status' : 'alert'
+                }
+              >
+                {reminderMessage}
+              </p>
+            )}
+          </>
+        )}
         {openMessage && (
           <p className="workspace-status" role="status">
             {openMessage}
@@ -179,6 +375,98 @@ function MeetingsPanel(): React.JSX.Element {
               <li key={step}>{step}</li>
             ))}
           </ol>
+        )}
+      </section>
+
+      <section className="workspace-card" aria-labelledby="readiness-title">
+        <h2 id="readiness-title">{MEETINGS_COPY.readinessTitle}</h2>
+        <p>{MEETINGS_COPY.readinessDescription}</p>
+        <div className="workspace-actions">
+          <button
+            className="xpert-button"
+            type="button"
+            disabled={checkingReadiness}
+            onClick={() => void checkReadiness()}
+          >
+            {checkingReadiness ? MEETINGS_COPY.checkingReadiness : MEETINGS_COPY.checkReadiness}
+          </button>
+        </div>
+        {readinessError && (
+          <p className="workspace-error" role="alert">
+            {readinessError}
+          </p>
+        )}
+        {readiness && (
+          <>
+            {readinessItems.every((item) => item.ready) && (
+              <p className="workspace-status" role="status">
+                {MEETINGS_COPY.readinessPass}
+              </p>
+            )}
+            <ul className="readiness-list" aria-label={MEETINGS_COPY.readinessTitle}>
+              {readinessItems.map((item) => {
+                const setting = item.setting
+                return (
+                  <li
+                    className={
+                      item.ready
+                        ? 'readiness-item readiness-item-ready'
+                        : 'readiness-item readiness-item-warning'
+                    }
+                    key={item.id}
+                  >
+                    <div className="readiness-item-heading">
+                      <span aria-hidden="true">{item.ready ? '✓' : '!'}</span>
+                      <strong>{MEETINGS_COPY.readinessItems[item.id]}</strong>
+                      <span>
+                        {item.ready ? MEETINGS_COPY.readinessOk : MEETINGS_COPY.readinessWarning}
+                      </span>
+                    </div>
+                    <p>{item.detail}</p>
+                    {!item.ready && (
+                      <>
+                        {setting && (
+                          <button
+                            className="xpert-button xpert-button-quiet"
+                            type="button"
+                            onClick={() => void openSetting(setting)}
+                          >
+                            {MEETINGS_COPY.openSettings}
+                          </button>
+                        )}
+                        <button
+                          className="xpert-button xpert-button-quiet"
+                          type="button"
+                          aria-expanded={expandedReadiness === item.id}
+                          onClick={() =>
+                            setExpandedReadiness((current) =>
+                              current === item.id ? null : item.id
+                            )
+                          }
+                        >
+                          {expandedReadiness === item.id
+                            ? MEETINGS_COPY.hideReadinessSteps
+                            : MEETINGS_COPY.showReadinessSteps}
+                        </button>
+                        {expandedReadiness === item.id && (
+                          <ol className="workspace-steps">
+                            {MEETINGS_COPY.readinessSteps[item.id].map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
+                        )}
+                      </>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+        {readinessActionError && (
+          <p className="workspace-error" role="alert">
+            {readinessActionError}
+          </p>
         )}
       </section>
 
