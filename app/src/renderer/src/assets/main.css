@@ -49,7 +49,7 @@ code {
 }
 
 .creator {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 16px;
   color: var(--ev-c-text-2);
   font-weight: 600;
@@ -57,7 +57,7 @@ code {
 }
 
 .text {
-  font-size: 28px;
+  font-size: 1.75rem;
   color: var(--ev-c-text-1);
   font-weight: 700;
   line-height: 32px;
@@ -67,7 +67,7 @@ code {
 }
 
 .tip {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 24px;
   color: var(--ev-c-text-2);
   font-weight: 600;
@@ -113,7 +113,7 @@ code {
   border-radius: 20px;
   padding: 0 20px;
   line-height: 38px;
-  font-size: 14px;
+  font-size: 0.875rem;
   border-color: var(--ev-button-alt-border);
   color: var(--ev-button-alt-text);
   background-color: var(--ev-button-alt-bg);
@@ -144,7 +144,7 @@ code {
   float: left;
   border-right: 1px solid var(--ev-c-gray-1);
   padding: 0 20px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 14px;
   opacity: 0.8;
   &:last-child {
@@ -154,7 +154,7 @@ code {
 
 @media (max-width: 720px) {
   .text {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 
